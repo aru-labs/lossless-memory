@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qzZ7wwOSMJ+knSmQGRmdxWkgm5obU4AFPvVoNEpgOJ8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COREGRAM - English preview</title>
+  <link rel="icon" href="data:,">
+  <style>
+
+  
+  :root{
+    --bg:#0a4a4a; --bg2:#0d3d3d; --bg3:#062f2f;
+    --accent:#7fd4d4; --text:#d8efef; --dim:#7aa8a8;
+    --lamp-on:#5fe08a; --lamp-off:#4a6a6a; --lamp-warn:#e0c05f;
+    --uifont:"BIZ UDGothic","MS Gothic",Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  
+  html{font-size:16px;}
+  body{background:var(--bg3);color:var(--text);font-family:var(--uifont);font-size:1rem;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+  .topbar{display:flex;align-items:center;flex-wrap:wrap;background:var(--bg2);border-bottom:1px solid #135;padding:2px 8px;min-height:40px;flex:0 0 auto;}   
+  .tab{padding:7px 16px;margin-right:4px;border-radius:6px 6px 0 0;cursor:pointer;color:var(--dim);font-size:0.93rem;user-select:none;white-space:nowrap;flex:0 0 auto;}   
+  .tab.active{background:var(--bg);color:var(--accent);font-weight:bold;}
+  
+  .tab.active::before{content:"● ";color:#2ecc71;}
+  .tab.grab{opacity:.55;outline:2px dashed var(--accent);}   
+  .tab.over{border-left:3px solid var(--accent);}             
+  .usage{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:0.78rem;color:var(--dim);}
+  .usage b{color:var(--accent);}
+  
+
+  .main{display:flex;flex:1 1 auto;min-height:0;position:relative;}
+
+  
+  .panel{position:absolute;top:0;bottom:0;left:0;width:50%;min-width:360px;background:var(--bg2);
+         border-right:1px solid var(--accent);box-shadow:4px 0 18px rgba(0,0,0,.45);
+         transform:translateX(-110%);transition:transform .18s ease-out;overflow-y:auto;z-index:42;padding-bottom:20px;}   
+  .panel.open{transform:translateX(0);}
+  .panel h3{padding:10px 14px;color:var(--accent);font-size:1rem;border-bottom:1px solid #0f3535;
+            display:flex;justify-content:space-between;align-items:center;}
+  .panel .close{cursor:pointer;color:var(--dim);padding:0 4px;}
+  .panel .row{padding:0.5rem 0.75rem;min-height:3rem;font-size:1.07rem;color:var(--text);max-width:560px;}
+  .panel .body{padding:0 0 10px 0;}
+  .panel .row label{display:block;color:var(--dim);margin-bottom:4px;font-size:1rem;}
+  .panel select{width:100%;background:var(--bg3);color:var(--text);border:1px solid var(--dim);
+                border-radius:4px;padding:4px;font-family:var(--uifont);font-size:1.07rem;}
+  .panel .fz{background:var(--bg3);color:var(--text);border:1px solid var(--dim);border-radius:4px;
+             padding:2px 12px;cursor:pointer;font-size:1rem;}
+  .panel .note{padding:0.75rem 0.75rem 0.75rem;color:var(--text);font-size:1rem;line-height:1.6;}
+  .pbtn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;min-width:3rem;padding:0.6rem 1.1rem;font-size:1.07rem;white-space:nowrap;border-radius:5px;background:var(--bg3);color:var(--accent);border:1px solid var(--accent);cursor:pointer;}
+  .pbtn.main{background:var(--accent);color:var(--bg);font-weight:bold;}
+  .pbtn.warn{color:#e08a8a;border-color:#e08a8a;}
+  .pbtns{display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.75rem 0.75rem 0.75rem;}
+  .side{width:210px;background:var(--bg2);border-right:1px solid #135;overflow-y:auto;font-size:1rem;flex:0 0 auto;}
+  .grp{padding:0 0.75rem;min-height:3rem;display:flex;align-items:center;color:var(--accent);border-top:1px solid #0f3535;user-select:none;cursor:pointer;}
+  .grp::before{content:"▾ ";font-size:0.78rem;}
+  .grp.closed::before{content:"▸ ";}
+  .item{padding:0 0.75rem 0 1.25rem;min-height:3rem;display:flex;align-items:center;color:var(--dim);white-space:nowrap;overflow:hidden;}
+  .item.stub{opacity:.55;}
+  .tool-row{display:flex;align-items:center;gap:6px;}
+  .tool-row .tool-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--accent);}
+  .tool-dot.dot-gray{color:var(--dim);}
+  .tool-dot.dot-green{color:#3c3;}
+  .tool-dot.dot-red{color:#d33;}
+  .tool-dot.dot-yellow{color:#e0b020;}
+  
+  .tool-dot.dot-square{color:var(--dim);display:inline-block;width:2rem;text-align:center;}
+  .tool-stop{flex:0 0 auto;cursor:pointer;color:var(--dim);font-size:1rem;border:1px solid #135;border-radius:3px;padding:0.4rem 0.75rem;min-height:3rem;}
+  .tool-stop:hover{color:var(--accent);}
+  .tool-stop.confirm{color:#d33;border-color:#d33;}
+  
+  .tool-row-stack{flex-direction:column;align-items:stretch;max-width:100%;margin-top:0.5rem;}
+  .tool-row-stack .tool-row-top{display:flex;align-items:center;gap:6px;}
+  .tool-row-stack .tool-row-bottom{display:flex;align-items:center;gap:6px;margin-top:4px;}
+  .tool-row-stack .tool-label{cursor:default;}   
+  .tool-status{flex:0 0 auto;font-size:0.78rem;color:var(--dim);}
+  .tool-launch{flex:0 0 auto;cursor:pointer;color:var(--dim);font-size:1rem;border:1px solid #135;border-radius:3px;padding:0.4rem 0.75rem;min-height:3rem;}   
+  .tool-launch:hover{color:var(--accent);}
+
+
+#panel-solo-restart .tool-row-stack{
+  flex-direction:row;align-items:center;justify-content:space-between;gap:.75rem;
+  margin:0;padding:.5rem .75rem;border-bottom:1px solid var(--cg-edge,var(--dim));
+}
+#panel-solo-restart .tool-row-top{flex:1;min-width:0;flex-wrap:wrap;gap:.25rem .5rem;}
+#panel-solo-restart .tool-status{flex:0 0 100%;white-space:normal;overflow-wrap:anywhere;}
+#panel-solo-restart .tool-label{color:var(--cg-text,var(--text));}
+#panel-solo-restart .tool-row-bottom{flex:none;margin:0;}
+#panel-solo-restart :is(.tool-launch,.tool-stop){
+  display:inline-flex;align-items:center;justify-content:center;border-radius:12px;
+}
+  .eyenote{padding:4px 10px 8px 10px;font-size:0.78rem;color:var(--dim);line-height:1.5;}
+
+  .termwrap{flex:1 1 auto;background:var(--bg);display:flex;flex-direction:column;min-width:0;}
+  #term{flex:1 1 auto;padding:6px 4px 0 8px;min-height:0;overflow:hidden;}
+  #term .xterm{height:100%;}
+  #term .fixed-terminal-host{scrollbar-gutter:stable;}
+  #term .fixed-terminal-host .xterm-viewport{scrollbar-width:none;}
+  #term .fixed-terminal-overflow-y .xterm-scrollable-element > .scrollbar.vertical{visibility:hidden;}
+  .xterm-viewport,.xterm-screen{background:var(--bg) !important;}
+  .statusline{flex:0 0 auto;display:flex;align-items:center;gap:12px;background:var(--bg3);border-top:1px solid #135;padding:4px 14px;font-size:0.86rem;color:var(--dim);}
+  .statusline b{color:var(--accent);}
+
+  .remote{background:var(--bg2);border-top:1px solid #135;padding:6px 8px;flex:0 0 auto;}
+  .btn{padding:14px 0;border-radius:7px;background:var(--bg);border:2px solid #1a5a5a;color:var(--text);cursor:pointer;font-size:0.86rem;letter-spacing:-0.5px;font-weight:bold;text-align:center;white-space:nowrap;overflow:hidden;user-select:none;}
+  .btn:hover{filter:brightness(1.3);}
+  .btn:active{filter:brightness(1.6);}
+  
+  .c0{border-color:#2fae7a;color:#7fe8c0;background:#0a3326;}  
+  .c1{border-color:#4a9de0;color:#a8d4ff;background:#0a2540;}  
+  .c2{border-color:#d4a017;color:#ffe08a;background:#3a2c05;}  
+  .c3{border-color:#b06ad4;color:#e0b8ff;background:#2a0a40;}  
+  .c4{border-color:#e07a4a;color:#ffc4a8;background:#401a0a;}  
+  .c5{border-color:#d44a5a;color:#ffb0b8;background:#400a12;}  
+  
+  
+  body{padding-right:var(--remote-w,86px);}                       
+  .remote{position:fixed;top:0;right:0;bottom:0;width:var(--remote-w,86px);
+          display:flex;flex-direction:column;gap:4px;
+          border-top:none;border-left:1px solid #135;
+          overflow:hidden;z-index:30;padding:6px;}
+  .remote .btn{flex:1 1 0;min-height:0;padding:0 0.25rem;font-size:0.86rem;
+               display:flex;align-items:center;justify-content:center;
+               white-space:nowrap;line-height:1.15;letter-spacing:0;overflow:hidden;}
+  .remote .btn span{display:inline-block;transform-origin:center;}   
+  
+  
+  .remote .btn{--c:#333;position:relative;isolation:isolate;border-radius:14px;
+               border:1px solid color-mix(in srgb,var(--c) 70%,#fff 6%);color:#fff;
+               background:radial-gradient(circle at 34% 22%,rgba(255,255,255,.13),transparent 40%),
+                          linear-gradient(180deg,color-mix(in srgb,var(--c) 62%,#0a0f14),color-mix(in srgb,var(--c) 30%,#0a0f14));
+               box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -5px 8px color-mix(in srgb,var(--c) 16%,transparent);
+               text-shadow:0 1px 2px rgba(0,0,0,.6);transition:transform .08s;}
+  .remote .btn::before{content:"";position:absolute;inset:3px 4px;border-radius:10px;z-index:-1;
+               background:radial-gradient(circle at 62% 75%,color-mix(in srgb,var(--c) 34%,#0a0f14),color-mix(in srgb,var(--c) 12%,#05080c) 80%);
+               box-shadow:inset 0 3px 6px rgba(0,0,0,.65),inset 0 -1px 2px rgba(255,255,255,.08);transition:box-shadow .12s;}
+  .remote .btn::after{content:"";position:absolute;inset:2px;border-radius:999px;pointer-events:none;
+               background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04));
+               border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.13);}
+  .remote .btn:hover{filter:none;}   
+  .remote .btn:active{filter:none;transform:translateY(2px);box-shadow:0 1px 4px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);}
+  .remote .btn:active::before{box-shadow:inset 0 6px 11px rgba(0,0,0,.9);}
+  .remote .btn.grab{opacity:.55;outline:2px dashed var(--accent);}   
+  .remote .btn.over{border-top:3px solid var(--accent);}             
+  .remote .btn.blink{animation:permitblink .6s ease-in-out infinite alternate;}
+  @keyframes permitblink{from{filter:brightness(1);} to{filter:brightness(2.2); box-shadow:0 0 14px #2e9e5b;}}
+
+  
+  .eyealarm{position:fixed;top:0;left:0;right:0;z-index:100;display:none;
+            align-items:center;gap:0.7rem;padding:0.5rem 0.9rem;
+            background:#b3000f;color:#fff;font-weight:bold;font-size:0.93rem;
+            border-bottom:2px solid #ff5a5a;box-shadow:0 2px 12px rgba(0,0,0,.5);
+            animation:eyeblink 0.8s steps(1) infinite;}
+  .eyealarm.on{display:flex;}
+  .eyealarm.calm{animation:none;background:#5c0a12;border-bottom-color:#8a2a2a;
+                 font-weight:normal;font-size:0.86rem;padding:0.25rem 0.9rem;}
+  .eyealarm .msg{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .eyealarm button{background:#fff;color:#b3000f;border:none;border-radius:4px;
+                   padding:0.2rem 0.8rem;font-size:0.93rem;font-weight:bold;cursor:pointer;
+                   font-family:var(--uifont);}
+  .eyealarm .x{cursor:pointer;padding:0 0.3rem;color:#ffd7d7;}
+  .eyealarm.calm button{display:none;}
+  
+  body.eyebar{padding-top:2.3rem;}
+  body.eyebar.eyecalm{padding-top:1.6rem;}
+  body.eyebar .remote{top:2.3rem;}
+  body.eyebar.eyecalm .remote{top:1.6rem;}
+  @keyframes eyeblink{0%{background:#b3000f;}50%{background:#7a0009;}}
+
+
+
+
+.remote{
+  background:linear-gradient(155deg,var(--cg-glow,#007a83),var(--cg-surface,#03232b) 80%);
+  border-left:1px solid var(--cg-edge,#45eed6);
+  gap:7px;
+  padding:8px 4px;
+  overflow-y:auto;
+}
+.remote .btn{
+  flex:0 0 34px;
+  min-height:34px;
+  height:34px;
+  padding:0 2px;
+  border:1px solid var(--cg-edge,#45eed6);
+  border-radius:0;
+  background:var(--cg-header-face,linear-gradient(180deg,var(--cg-light),var(--cg-dark)));
+  box-shadow:var(--cg-header-shadow);
+  color:var(--cg-text,#edffff);
+  text-shadow:none;
+}
+.remote .btn::before,.remote .btn::after{display:none}
+.remote .btn:active{
+  transform:translateY(1px);
+  box-shadow:inset 0 3px 7px #0009;
+}
+
+#remote{overflow:hidden;gap:0;padding:0;border-radius:0}
+#remote .remotePage>.btn,#remote .remoteFn{border-inline-width:0;font-family:var(--uifont);font-weight:400}
+#remote .remotePage>.btn:not(.over),#remote .remoteFn{border-top-width:0}
+#remote .remotePage{display:flex;flex:1 1 0;min-height:0;flex-direction:column;justify-content:flex-end;gap:inherit;overflow:hidden}
+#remote .remotePage[hidden]{display:none}
+#remote .remotePage>.btn{
+  flex:0 0 calc(100% / var(--remote-row-count,1));min-height:0;height:auto;width:100%;box-sizing:border-box;touch-action:none
+}
+#remote .remoteFn{flex:0 0 3rem;min-height:3rem;height:3rem;width:100%}
+#remote .remoteFn[aria-pressed="true"]{background:var(--cg-edge);color:var(--cg-surface)}
+.remoteLayoutEditor{
+  background:var(--cg-surface);color:var(--cg-text);border:1px solid var(--cg-edge);
+  border-radius:1rem;padding:1rem;width:min(26rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem)
+}
+.remoteLayoutEditor::backdrop{background:#0009}
+.remoteLayoutEditor h2{font-size:1.125rem;margin:0 0 0.75rem}
+.remoteLayoutRows{max-height:min(60dvh,32rem);overflow:auto}
+.remoteLayoutRows label{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;min-height:3rem}
+.remoteLayoutRows select,.remoteLayoutEditor>.btn{min-height:3rem;min-width:4rem;font:inherit}
+.remoteLayoutEditor>.btn{margin-top:0.5rem;padding:0 0.75rem}
+
+#remote .btn.permission-wait{animation:presenceBlink 1s infinite}
+.permissionMenu{
+  position:fixed;z-index:9999;width:min(23rem,var(--permission-room,calc(100vw - 8rem)));
+  max-height:calc(100dvh - 8px);overflow:auto;box-sizing:border-box;padding:.65rem .8rem;
+  border:1px solid var(--cg-edge);border-radius:12px;background:var(--cg-surface);color:var(--cg-text)
+}
+.permissionMenuBody{display:grid;gap:.65rem}
+.permissionMenu h2{font-size:.9rem;font-weight:600;color:var(--cg-muted,var(--cg-text));
+  margin:0 0 .25rem;padding:0 0 .45rem;border-bottom:1px solid var(--cg-edge)}
+.permissionMenu .presenceRow{color:inherit;min-height:2.5rem;gap:.4rem}
+.permissionMenu button{flex:none;min-height:2.25rem;padding:0 .5rem;border:1px solid var(--cg-edge);border-radius:7px;
+  background:var(--cg-dark);color:var(--cg-text);font:inherit;font-size:.85rem;cursor:pointer}
+.permissionAuto button{width:6.75rem}
+@media (pointer:coarse){.permissionMenu button{min-height:3rem}}
+.permissionMenu button[aria-pressed="true"]{background:var(--cg-edge);color:var(--cg-surface)}
+.permissionRequest{padding:.45rem 0}
+.permissionRequest+.permissionRequest{border-top:1px solid var(--cg-edge)}
+.permissionRequest .presenceRow{justify-content:flex-end;margin-top:.35rem}
+.permissionRequest div{overflow-wrap:anywhere;word-break:normal!important}
+.permissionMenu [role=status]:empty{display:none}
+@media (max-width: 999px) { body.cg-layout #panel-remote-permissions.cs-centered.open.cs-front { z-index: 68; } }
+#panel-remote-permissions h3 { position: sticky; top: 0; z-index: 2; background: var(--cg-dark); }
+#panel-remote-permissions button { text-align: center; justify-items: center; }
+#panel-remote-permissions table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: var(--cs-panel-text-size); }
+#panel-remote-permissions th,
+#panel-remote-permissions td { padding: 4px; text-align: start; overflow-wrap: anywhere; vertical-align: middle; }
+#panel-remote-permissions th { background: var(--cg-dark); }
+#panel-remote-permissions th:first-child { width: 42%; }
+#panel-remote-permissions th:nth-child(2) { width: 23%; }
+#panel-remote-permissions td { border-block-start: 1px solid var(--cg-edge); }
+#panel-remote-permissions .permissionPersonSelected td { background: color-mix(in srgb, var(--cg-edge) 14%, var(--cg-dark)); }
+#panel-remote-permissions .permissionNeedsAction { color: var(--cg-text); font-weight: 700; }
+#panel-remote-permissions [data-permission-agent] {
+  display: block; width: min(100%, calc(6em + 20px)); min-width: 48px; min-height: 48px; white-space: normal;
+}
+#panel-remote-permissions .permissionSelection { background: var(--cg-dark); }
+#panel-remote-permissions :is(.permissionControls, .permissionAuto) { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+#panel-remote-permissions .permissionControls { padding: 1px 6px; }
+#panel-remote-permissions .permissionControls button { min-width: 48px; min-height: 48px; width: max-content; max-width: 100%; }
+#panel-remote-permissions .permissionControls .cs-close {
+  position: relative; width: 48px; padding: 0; border: 0; background: transparent;
+}
+#panel-remote-permissions .permissionControls .cs-close::before {
+  content: ""; position: absolute; inset: 7px; border: 1px solid var(--cg-listbox-border);
+  border-radius: 10px; pointer-events: none;
+}
+#panel-remote-permissions .permissionControls .cs-close:hover::before { border-color: var(--cg-edge); }
+#panel-remote-permissions .permissionSelection p { margin: 0; padding: .375rem .5rem; }
+#panel-remote-permissions [role=status]:empty { display: none; }
+#panel-remote-permissions .permissionSelection [data-permission=actions] { display: flex; flex-wrap: wrap; gap: .375rem; padding: .25rem .5rem .375rem; }
+#panel-remote-permissions .permissionSelection [hidden] { display: none; }
+
+#panel-agent-registry h3 { position: sticky; top: 0; z-index: 2; background: var(--cg-dark); }
+#panel-agent-registry table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: var(--cs-panel-text-size); }
+#panel-agent-registry th,
+#panel-agent-registry td { padding: 4px; text-align: start; overflow-wrap: anywhere; vertical-align: middle; }
+#panel-agent-registry th { background: var(--cg-dark); }
+#panel-agent-registry th:first-child { width: 4.5em; text-align: center; }
+#panel-agent-registry th:nth-child(3) { width: 6.5em; }
+#panel-agent-registry th:nth-child(4) { width: 42%; }
+#panel-agent-registry td { border-block-start: 1px solid var(--cg-edge); }
+#panel-agent-registry .registryNumber { text-align: center; font-variant-numeric: tabular-nums; }
+#panel-agent-registry button { text-align: center; justify-items: center; min-width: 48px; min-height: 48px; width: max-content; max-width: 100%; }
+#panel-agent-registry .registryAdd { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; padding: .25rem 0; }
+#panel-agent-registry .registryAdd input { flex: 1 1 12em; min-width: 8em; }
+#panel-agent-registry .registryActions { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+#panel-agent-registry .registryActions p { margin: 0; padding: .375rem .5rem; }
+#panel-agent-registry [role=status]:empty { display: none; }
+#remote [data-fn=remoteAttendanceToggle][aria-pressed="true"]{color:#fff!important;
+  border-color:#ff4d5e;background:linear-gradient(180deg,#d0202f,#7a0010)}
+
+
+#navRoot{   
+  height:66px;gap:4px;padding:3px 8px;
+  background:linear-gradient(var(--cg-glow,#007a83),var(--cg-surface,#03232b));
+  border-top:1px solid var(--cg-edge,#45eed6);
+}
+#navRoot .navb,#navRoot .navv{
+  width:48px;height:48px;flex:0 0 48px;padding:0;
+  border:2px solid var(--cg-edge,#45eed6);color:var(--cg-text,#edffff);
+  background:radial-gradient(circle at 36% 26%,var(--cg-light,#16b9b1),var(--cg-dark,#065063) 70%);
+  box-shadow:0 5px 10px #000b,inset 0 2px 2px #ffffff70,inset 0 -2px 4px #000b;
+}
+#navRoot .navb .dish,#navRoot .navv .dish{
+  width:auto;height:auto;background:none;box-shadow:none;
+  font:600 12px/1 system-ui,sans-serif;color:inherit;
+}
+#navRoot .navb::after,#navRoot .navv::after{display:none}
+#navRoot .navv{
+  width:60px;height:60px;flex-basis:60px;border-color:var(--g,#ffce32);
+}
+#navRoot .navv .dish{font-size:16px}
+#navRoot [data-act=attach] .dish{font-size:24px}
+#navRoot [data-act=stop]{border-color:#ae79ff}
+#navRoot .navb.muted,.remote .btn[data-ui-muted=true]{
+  background:linear-gradient(#6c757d,#343f48);border-color:#8a8f98;
+}
+#navRoot .navb:active,#navRoot .navv:active{transform:translateY(1px)}
+@media(orientation:landscape) and (max-height:600px){
+  #navRoot{height:60px;padding:1px 8px}
+  #navRoot .navb{width:44px;height:44px;flex-basis:44px}
+  #navRoot .navv{width:58px;height:58px;flex-basis:58px}
+}
+
+
+
+:root{
+
+  --cg-surface:#03232b;--cg-glow:#007a83;--cg-light:#16b9b1;
+
+  --cg-dark:#065063;--cg-text:#edffff;--cg-dim:#9cdbde;--cg-edge:#45eed6;
+
+}
+
+body.cg-layout{position:relative;padding-right:0;height:100dvh;background:var(--cg-surface)}
+@media (max-width:999px), (pointer:coarse){
+  html:has(> body.cg-layout),body.cg-layout{overflow:hidden;overscroll-behavior:none}
+  body.cg-layout{position:fixed;inset:var(--cg-view-top,0px) 0 auto;height:var(--cg-view-height,100dvh)}
+  body.cg-layout>.main,body.cg-layout .termwrap{min-height:0;min-width:0}
+  body.cg-layout :is(#agMsgs,.cgMessages){overscroll-behavior-y:contain}
+}
+
+@media(min-width:1000px){
+  body.cg-layout.cg-remote-open>.main{padding-right:var(--remote-w,86px)}
+}
+
+body.cg-layout .left-drawer{display:contents}
+
+body.cg-layout .side{width:280px;background:linear-gradient(var(--cg-glow),var(--cg-surface));color:var(--cg-text);border-color:var(--cg-edge)}
+
+body.cg-layout:not(.cg-side-open) .side,body.cg-layout:not(.cg-side-open) #sideGrip{display:none}
+
+body.cg-layout:not(.cg-remote-open)>.remote{display:none}
+
+body.cg-layout>.remote{top:var(--cg-header-height,128px);z-index:25}
+
+body.cg-layout .termwrap{min-height:0}
+
+body.cg-layout #navRoot{background:linear-gradient(var(--cg-glow),var(--cg-dark));border-color:var(--cg-edge)}
+
+body.cg-layout .side .grp{min-height:3rem;border-top:1px solid #45eed640;color:var(--cg-text)}
+
+body.cg-layout .side .item{min-height:3rem;color:var(--cg-text);font-size:16px;padding-left:14px}   
+
+body.cg-layout .panel{background:linear-gradient(var(--cg-glow),var(--cg-surface));border-color:var(--cg-edge);border-radius:14px;max-width:100%}
+
+body.cg-layout .panel h3{color:var(--cg-text)}
+
+body.cg-layout #newTop{position:relative;background:var(--cg-surface);border-bottom:0;color:var(--cg-text)}
+
+body.cg-layout .nt2>button,body.cg-layout .ntbox,body.cg-layout .ntsync,body.cg-layout .ntback,body.cg-layout .ntauto,body.cg-layout .ntpermit{
+
+  display:flex;align-items:center;justify-content:center;min-width:0;margin:0;
+
+  padding:0 3px;height:30px;min-height:30px;max-height:30px;border:1px solid #45eed680;border-radius:0;
+
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cg-glow) 65%,var(--cg-light)),var(--cg-dark));
+
+  box-shadow:inset 0 2px 2px #ffffff40,inset 0 -3px 6px #0008,1px 0 3px #0008;
+
+  color:var(--cg-text);font:11px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap;
+
+}
+
+body.cg-layout .nt1{height:30px;min-height:30px;gap:5px;padding:0 5px;border-color:var(--cg-edge);background:linear-gradient(var(--cg-glow),var(--cg-dark));font-size:11px}
+
+body.cg-layout .ntname{text-align:left;font-size:11px;letter-spacing:0;flex:1 1 auto}
+
+body.cg-layout .ntclock{font-size:10px}
+
+.cg-usage{font-size:10px;white-space:nowrap;padding:5px;border:1px solid #45eed680}
+
+body.cg-layout .nt2{height:30px;gap:2px;padding:0;background:linear-gradient(var(--cg-glow),var(--cg-dark))}
+
+body.cg-layout .ntpick{flex:1 1 auto;gap:2px;min-width:0;height:30px}
+
+body.cg-layout .ntinfo{flex:0 0 auto;min-width:0;height:30px}
+
+body.cg-layout .ntauto,body.cg-layout .ntpermit{padding:0 5px;font-size:10px}
+
+body.cg-layout #cgMenu{flex:0 0 34px;font-size:16px}
+
+body.cg-layout #cgRemote{flex:0 0 36px;font-size:16px}
+
+body.cg-layout .ntbox{flex:1 1 0;gap:2px;overflow:hidden}
+
+body.cg-layout .ntbox.tab{flex:1.15 1 0}
+
+body.cg-layout .ntbox .v{overflow:hidden;text-overflow:ellipsis}
+
+body.cg-layout .ntbox .v small{font-size:8px}
+
+body.cg-layout .ntsync{flex:0 0 26px;width:26px;font-size:13px}
+
+body.cg-layout .ntback{flex:0 0 26px;width:26px;font-size:13px}
+
+body.cg-layout .ntsync::before,body.cg-layout .ntsync::after{display:none}
+
+body.cg-layout .ntbox.off{background:linear-gradient(165deg,#f59a42,#b84d13);color:#211006}
+
+body.cg-layout .ntauto.on{background:linear-gradient(#ef9b43,#b7561c);color:#211006}
+
+body.cg-layout .ntpermit{background:linear-gradient(#35a971,#146944)}
+
+body.cg-layout .ntpop{background:linear-gradient(var(--cg-glow),var(--cg-surface));border-color:var(--cg-edge);color:var(--cg-text);max-width:calc(100vw - 12px)}
+
+body.cg-layout .ntpop .opt{color:var(--cg-text)}
+
+
+body.cg-layout #navRoot{
+  height:100px;gap:12px;padding:10px 16px;background:#007a83;
+  border-top:1px solid #45eed626;border-bottom:1px solid #45eed626;
+}
+body.cg-layout #navRoot .navb,body.cg-layout #navRoot .navv{
+  --cg-nav-ring:var(--cg-edge);box-sizing:border-box;isolation:isolate;
+  position:relative;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  width:58px;height:58px;flex:0 0 58px;padding:0;border:0;border-radius:50%;
+  cursor:pointer;color:#f2ffff;
+  background:radial-gradient(circle at 34% 28%,var(--cg-light),var(--cg-dark) 75%);
+  box-shadow:0 6px 12px #0008,inset 0 0 0 2px var(--cg-nav-ring),inset 0 1px 2px #ffffff80;
+}
+body.cg-layout #navRoot #navMute{--cg-nav-ring:#b38aff}
+body.cg-layout #navRoot #navMute.muted{--cg-nav-ring:#6c757d}
+body.cg-layout #navRoot .navv{
+  --cg-nav-ring:var(--g,#4aa3ff);width:70px;height:70px;flex-basis:70px;animation:none;
+}
+body.cg-layout #navRoot .navb .dish,body.cg-layout #navRoot .navv .dish{
+  position:relative;z-index:1;display:grid;place-items:center;gap:0;box-sizing:border-box;
+  width:calc(100% - 12px);height:calc(100% - 12px);border-radius:50%;
+  background:var(--cg-nav-face,linear-gradient(#063b4b,#022b38));
+  box-shadow:var(--cg-nav-recess,inset 0 3px 7px #0009,inset 0 -1px 2px #ffffff55);
+  border:1px solid #b2fff54d;color:inherit;
+  font:600 13px/1 system-ui,sans-serif;text-shadow:0 1px 2px #0008;letter-spacing:.025em;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+body.cg-layout #navRoot .navv .dish{font-size:15px}
+body.cg-layout #navRoot [data-act=attach] .dish{font-size:25px;font-weight:400}
+body.cg-layout #navRoot .navb.muted .dish{background:linear-gradient(#6c757d,#343f48)}
+body.cg-layout #navRoot .navb:active,body.cg-layout #navRoot .navv:active{transform:translateY(2px)}
+body.cg-layout #navRoot .navb:active .dish,body.cg-layout #navRoot .navv:active .dish{
+  box-shadow:var(--cg-nav-recess,inset 0 3px 7px #0009,inset 0 -1px 2px #ffffff55);
+}
+@media(max-width:760px){
+  body.cg-layout #navRoot{gap:8px;padding:10px 8px}
+  body.cg-layout #navRoot .navb{width:52px;height:52px;flex-basis:52px}
+  body.cg-layout #navRoot .navv{width:64px;height:64px;flex-basis:64px}
+}
+
+@media(min-width:1000px){
+
+  body.cg-layout .remote .btn{min-height:40px;flex-basis:40px;height:40px;font-size:14px}
+
+}
+
+@media(max-width:999px){
+
+  
+
+  body.cg-layout .side{position:absolute;left:0;top:0;bottom:0;width:52%!important;z-index:24;box-shadow:4px 0 18px #0009;border-radius:0 14px 14px 0}
+
+  body.cg-layout #sideGrip{display:none}
+
+  body.cg-layout{--cg-mobile-remote-width:clamp(84px,25vw,280px)}
+  
+  body.cg-layout>.remote{position:absolute;right:env(safe-area-inset-right,0px);box-sizing:border-box;
+    width:var(--cg-mobile-remote-width);border-radius:14px 0 0 14px;box-shadow:-4px 0 18px #0009}
+
+  body.cg-layout .panel{width:92%;min-width:0;z-index:35}
+
+  .cg-usage{font-size:9px;padding:5px 2px}
+
+}
+
+
+@media(min-width:1000px){
+
+  body.cg-layout .nt2,body.cg-layout .ntpick,body.cg-layout .ntinfo{height:48px}
+  body.cg-layout .nt2>button,body.cg-layout .ntbox,body.cg-layout .ntsync,body.cg-layout .ntback,body.cg-layout .ntauto,body.cg-layout .ntpermit{height:48px;min-height:48px;max-height:48px;font-size:16px;padding:0 6px}
+  body.cg-layout .ntsync,body.cg-layout .ntback{width:52px;flex-basis:52px;font-size:24px}
+  body.cg-layout #cgMenu{flex-basis:51px;font-size:24px}
+  body.cg-layout #cgRemote{flex-basis:54px;font-size:24px}
+  body.cg-layout .ntbox .v small{font-size:12px}
+  body.cg-layout .ntbox .dn{font-size:10px}
+
+}
+
+
+body.cg-layout>.remote{background:var(--cg-glow)}
+body.cg-layout #navRoot{background:radial-gradient(ellipse at 50% 50%,var(--cg-nav-center,color-mix(in srgb,var(--cg-light) 65%,var(--cg-glow))) 0%,var(--cg-glow) 45%,var(--cg-dark) 100%)}
+@media(min-width:1000px){
+  body.cg-layout .nt1{height:45px;min-height:45px;font-size:16px;gap:8px}
+  body.cg-layout .ntname{font-size:16px}
+  body.cg-layout .ntclock,body.cg-layout .cg-usage{font-size:15px}
+  body.cg-layout .cg-usage{padding:7px}
+  body.cg-layout .ntlamp{width:12px;height:12px}
+}
+
+
+body.cg-layout #navRoot .navv{animation:none}
+body.cg-layout #navRoot .navv::before{
+  content:'';position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(transparent 0deg,color-mix(in srgb,var(--g) 25%,transparent) 65deg,var(--g) 135deg,#edffff 175deg,var(--g) 210deg,transparent 255deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  animation:cg-vad-rim 1.8s linear infinite;animation-play-state:var(--vad-play,paused);
+}
+@keyframes cg-vad-rim{to{transform:rotate(360deg)}}
+
+
+body.cg-layout #navRoot .navb::after,body.cg-layout #navRoot .navv::after{
+  content:"";display:block;position:absolute;border-radius:50%;box-sizing:border-box;
+  inset:var(--cg-nav-inset,6px);z-index:2;pointer-events:none;
+  background:var(--cg-nav-glass,linear-gradient(145deg,#dfffff4d,#042d3518 50%,#071b2e40));
+  border:var(--cg-nav-glass-border,1px solid #b8fff870);
+  box-shadow:var(--cg-nav-glass-shadow,inset 0 1px 2px #fff8,inset 0 -1px 3px #0003);
+  -webkit-backdrop-filter:blur(var(--cg-nav-blur,.55px));backdrop-filter:blur(var(--cg-nav-blur,.55px));
+}
+
+body.cg-layout #navRoot .navb,body.cg-layout #navRoot .navv{background:radial-gradient(circle at 34% 28%,var(--cg-light),var(--cg-dark) 75%)}
+
+
+
+body.cg-layout .ntpick{flex:0 1 46%}
+body.cg-layout #cgHeaderMetrics{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1 1 0;min-width:0;font-size:12px;line-height:1.35;flex-wrap:wrap;padding:0 8px;color:var(--cg-dim)}
+body.cg-layout #cgHeaderMetrics>[hidden]{display:none}
+body.cg-layout #cgHeaderMetrics #fsUsageTop{font-size:12px;padding:0;min-width:0;flex:0 1 auto}
+@media(max-width:760px){
+  body.cg-layout .nt2{height:auto;min-height:30px;flex-wrap:wrap}
+  body.cg-layout .ntpick{flex:1 1 0}
+  body.cg-layout #cgHeaderMetrics{order:5;flex:1 0 100%;box-sizing:border-box;min-height:24px;padding:3px 6px;gap:8px;font-size:10px}
+  body.cg-layout #cgHeaderMetrics #fsUsageTop{font-size:10px}
+}
+body.cg-layout .nt1 .cg-fonts{position:static;display:flex;align-items:center;gap:2px;height:100%;flex:none}
+body.cg-layout .nt1 .cg-fonts button{width:34px;height:28px;min-height:28px;padding:0 3px;border:1px solid var(--cg-edge);border-radius:0;color:var(--cg-text);background:linear-gradient(var(--cg-glow),var(--cg-dark));font:11px/1 system-ui,sans-serif;cursor:pointer}
+@media(min-width:1000px){body.cg-layout .nt1 .cg-fonts button{width:51px;height:42px;min-height:42px;font-size:16px}}
+
+
+
+body.cg-layout .nt1{height:44px;min-height:44px;gap:4px;box-sizing:border-box;overflow:visible}
+body.cg-layout #cgBrand{flex:0 0 auto;height:32px;padding:0 7px;border:1px solid var(--cg-edge);border-radius:6px;color:var(--cg-text);background:linear-gradient(var(--cg-glow),var(--cg-dark));box-shadow:inset 0 1px 2px color-mix(in srgb,var(--cg-text) 25%,transparent);font:600 11px/1 system-ui;cursor:pointer}
+body.cg-layout .nt1 .cg-fonts button{width:26px;height:32px;min-height:32px;box-sizing:border-box;padding:0;white-space:nowrap}
+body.cg-layout .ntname{flex:1 1 auto;min-width:20px}
+@media(max-width:760px){
+  body.cg-layout .nt2{height:36px;min-height:36px;flex-wrap:nowrap}
+  body.cg-layout .ntpick,body.cg-layout .ntinfo{height:36px}
+  body.cg-layout .nt2>button,body.cg-layout .ntbox,body.cg-layout .ntsync,body.cg-layout .ntback,body.cg-layout .ntauto,body.cg-layout .ntpermit{height:36px;min-height:36px;max-height:36px;box-sizing:border-box}
+  body.cg-layout #cgHeaderMetrics{display:none}
+  body.cg-layout #cgMenu,body.cg-layout #cgRemote{flex-basis:28px}
+  body.cg-layout .ntpick{flex:1 1 0;min-width:0}
+  body.cg-layout .ntsync,body.cg-layout .ntback{flex-basis:22px;width:22px}
+  body.cg-layout .ntbox .v small{display:none}
+}
+@media(max-width:380px){body.cg-layout .ntclock{display:none}body.cg-layout #cgBrand{padding:0 4px;font-size:10px}}
+@media(min-width:1000px){body.cg-layout .nt1{height:48px;min-height:48px}body.cg-layout #cgBrand{height:42px;font-size:15px}body.cg-layout .nt1 .cg-fonts button{width:42px;height:42px;min-height:42px}}
+
+
+
+body.cg-layout .nt1{padding:0;height:44px;min-height:44px;border-bottom:0}
+body.cg-layout #cgBrand{box-sizing:border-box;margin:0;height:44px;min-height:44px;width:62px;flex:0 0 62px;padding:0;border-radius:0;font-size:10px}
+
+#cgBrandMenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10030;width:min(90vw,400px);max-height:70dvh;overflow:auto;box-sizing:border-box;padding:12px;border:1px solid var(--cg-edge);border-radius:22px;background:linear-gradient(155deg,var(--cg-glow),var(--cg-surface) 80%);box-shadow:0 15px 40px #0009;color:var(--cg-text)}
+#cgBrandMenu header{display:flex;gap:12px;align-items:center;justify-content:space-between;font:bold 16px/1.3 system-ui}
+#cgBrandMenu button{display:block;width:100%;margin:8px 0;min-height:44px;padding:0 12px;text-align:left;border:1px solid var(--cg-edge);border-radius:12px;background:var(--cg-dark);color:var(--cg-text);font:16px/1.3 system-ui;cursor:pointer}
+#cgBrandMenu header button{width:36px;height:36px;min-height:36px;flex:0 0 36px;margin:0;padding:0;text-align:center;border-radius:11px}
+#cgBrandMenu #cgBrandNote{min-height:1.5em;font:14px/1.5 system-ui;color:var(--cg-dim);overflow-wrap:anywhere}
+@media(max-width:760px){
+  body.cg-layout #cgBrand{width:52px;flex-basis:52px;font-size:9px}
+  body.cg-layout .nt2,body.cg-layout .ntpick,body.cg-layout .ntinfo{height:44px;min-height:44px}
+  body.cg-layout .nt2>button,body.cg-layout .ntbox,body.cg-layout .ntsync,body.cg-layout .ntback,body.cg-layout .ntauto,body.cg-layout .ntpermit{height:44px;min-height:44px;max-height:44px}
+}
+@media(min-width:1000px){body.cg-layout .nt1{height:60px;min-height:60px}body.cg-layout #cgBrand{height:60px;min-height:60px;width:105px;flex-basis:105px;font-size:15px}}
+
+
+
+body.cg-layout :is(#newTop,#remote){
+  --cg-header-face:linear-gradient(180deg,color-mix(in srgb,var(--cg-glow) 65%,var(--cg-light)),var(--cg-dark));
+  --cg-header-shadow:inset 0 2px 2px color-mix(in srgb,var(--cg-text) 25%,transparent),inset 0 -3px 6px #0008,1px 0 3px #0008;
+}
+body.cg-layout #newTop .nt1,body.cg-layout #newTop .nt2,
+body.cg-layout #newTop .ntpick,body.cg-layout #newTop .ntinfo,
+body.cg-layout #newTop .cg-fonts{gap:0;padding:0}
+body.cg-layout #newTop #cgBrand,body.cg-layout #newTop #cgStatusBlock,
+body.cg-layout #newTop .cg-fonts button,body.cg-layout #newTop #codexQuota,
+body.cg-layout #newTop .nt2>button,body.cg-layout #newTop .ntbox,
+body.cg-layout #newTop .ntsync,body.cg-layout #newTop .ntback{
+  box-sizing:border-box;margin:0;border:1px solid var(--cg-edge);border-radius:0;
+  background:var(--cg-header-face);box-shadow:var(--cg-header-shadow);color:var(--cg-text);
+}
+body.cg-layout #newTop #cgStatusBlock{display:flex;align-items:center;gap:4px;padding:0 5px;flex:1 1 auto;min-width:0;height:100%}
+body.cg-layout #newTop #cgHeaderCcInfo{box-sizing:border-box;flex:0 1 72px;min-width:42px;max-width:72px;align-self:stretch;margin-left:auto;padding:2px 4px;border:1px solid color-mix(in srgb,var(--cg-edge) 24%,transparent);background:var(--cg-header-face);box-shadow:var(--cg-header-shadow);color:var(--cg-text);text-align:left;-webkit-text-size-adjust:none;text-size-adjust:none}
+body.cg-layout #newTop #cgHeaderCcInfo>span{display:inline-flex;flex-direction:column;white-space:nowrap;line-height:1.1}
+body.cg-layout #newTop #cgHeaderCcInfo .cc-line{display:grid;grid-template-columns:2.4em 1.7em 3em;gap:.2em;align-items:center}
+body.cg-layout #newTop #cgHeaderCcInfo .cc-track{height:.5em;min-height:2px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--text) 16%,transparent)}
+body.cg-layout #newTop #cgHeaderCcInfo .cc-track.unknown{outline:1px dashed var(--dim);outline-offset:-1px;background:transparent}
+body.cg-layout #newTop #cgHeaderCcInfo .cc-track i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+body.cg-layout #newTop #cgHeaderCcInfo .cc-number{text-align:right}
+body.cg-layout #newTop #cgStatusBlock .ntname{min-width:0;flex:1 1 auto}
+body.cg-layout #newTop #cgBrand{width:60px;flex:0 0 60px;height:100%;min-height:0;align-self:stretch}
+body.cg-layout #newTop .nt1 .cg-fonts{height:100%;align-items:stretch}
+body.cg-layout #newTop .nt1 .cg-fonts button{height:100%;min-height:0;max-height:none;align-self:stretch}
+body.cg-layout #newTop #codexQuota{align-self:stretch;height:100%;padding:0;gap:0}
+body.cg-layout #newTop #codexQuota>.cq-card{height:100%;border-radius:0;margin:0;box-shadow:var(--cg-header-shadow)}
+body.cg-layout #newTop .ntbox.off{background:linear-gradient(165deg,#f59a42,#b84d13);color:#211006}
+@media(max-width:760px){body.cg-layout #newTop #cgBrand{width:50px;flex-basis:50px}body.cg-layout #newTop #codexQuota{height:100%;padding:2px 4px}}
+@media(min-width:1000px){body.cg-layout #newTop #cgBrand{width:103px;flex-basis:103px}}
+
+
+
+body.cg-layout #newTop .nt1{height:38px;min-height:38px}
+body.cg-layout #newTop #codexQuota>.cq-card{justify-content:center}
+body.cg-layout #newTop #codexQuota>.cq-context{align-self:stretch;display:flex;align-items:center}
+body.cg-layout #newTop #cgBrand,body.cg-layout #newTop #cgStatusBlock,
+body.cg-layout #newTop .cg-fonts button,body.cg-layout #newTop #codexQuota,
+body.cg-layout #newTop .nt2>button,body.cg-layout #newTop .ntbox,
+body.cg-layout #newTop .ntsync,body.cg-layout #newTop .ntback,
+body.cg-layout #newTop #cgHeaderMetrics{border-color:color-mix(in srgb,var(--cg-edge) 24%,transparent)}
+body.cg-layout #newTop #cgHeaderMetrics{height:100%;box-sizing:border-box;border-style:solid;border-width:1px;border-radius:0;background:var(--cg-header-face);box-shadow:var(--cg-header-shadow)}
+body.cg-layout{--cg-nav-height:76px}
+body.cg-layout #navRoot{height:var(--cg-nav-height);box-sizing:border-box;padding:6px 12px;gap:8px}
+body.cg-layout #navRoot .navv{width:64px;height:64px;flex-basis:64px}
+@media(min-width:1000px){body.cg-layout #newTop .nt1{height:42px;min-height:42px}}
+@media(orientation:landscape) and (max-height:600px){
+  body.cg-layout #newTop .nt1{height:36px;min-height:36px}
+  body.cg-layout #newTop #codexQuota{padding-top:0;padding-bottom:0}
+  body.cg-layout #newTop .nt2,body.cg-layout #newTop .ntpick,body.cg-layout #newTop .ntinfo{height:38px;min-height:38px}
+  body.cg-layout #newTop .nt2>button,body.cg-layout #newTop .ntbox,body.cg-layout #newTop .ntsync,body.cg-layout #newTop .ntback,body.cg-layout #newTop .ntauto,body.cg-layout #newTop .ntpermit{height:38px;min-height:38px;max-height:38px}
+  body.cg-layout{--cg-nav-height:60px}
+  body.cg-layout #navRoot{padding:4px;gap:6px}
+  body.cg-layout #navRoot .navb{width:48px;height:48px;flex-basis:48px}
+  body.cg-layout #navRoot .navv{width:52px;height:52px;flex-basis:52px}
+}
+
+@media(max-width:760px), (pointer:coarse) and (max-height:600px){
+  
+  body.cg-layout #newTop :is(#cgMenu,#cgRemote){flex-basis:44px}
+  body.cg-layout #newTop .nt1{height:38px;min-height:38px}
+  body.cg-layout #newTop .cg-fonts button{width:40px}
+  body.cg-layout #newTop .ntpick :is(.ntsync,.ntback){width:40px;flex:0 0 40px}
+  body.cg-layout #newTop .ntbox{min-width:40px;padding-inline:2px}
+  body.cg-layout #newTop :is(.ntsync,.ntback,.ntbox){touch-action:manipulation}
+  body.cg-layout #newTop .nt1:has(#codexQuota.cq-phone-current) #cgStatusBlock:not(:has(#phoneRouteNow)){flex-basis:40px;min-width:28px}
+}
+
+
+@media(max-width:760px){
+  
+  body.cg-layout #newTop .nt1 #cgStatusBlock:has(#phoneRouteNow){flex-basis:104px;min-width:104px}
+  body.cg-layout #newTop #cgStatusBlock:has(#phoneRouteNow) .ntname{display:none}
+  body.cg-layout #newTop .nt1:has(#phoneRouteNow) #codexQuota:not(.cq-phone-current){min-width:0;flex-shrink:1}
+}
+@media(max-width:328px){
+  body.cg-layout #newTop :is(#cgMenu,#cgRemote){flex-basis:40px}
+}
+
+
+body #cgPlusShade{z-index:10050}
+
+
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px) {
+  body.cg-layout.cg-remote-open>#remote {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    --land-row:clamp(24px,calc((var(--cg-view-height,100dvh) - var(--cg-header-height,76px) - 1px) / var(--remote-land-rows,10)),48px);
+    grid-template-rows:minmax(0,1fr) var(--land-row);
+    width:clamp(214px,31vw,288px); gap:0;
+  }
+  body.cg-layout #remote .remotePage:not([hidden]) {
+    grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:var(--land-row); align-content:start; overflow:auto;
+    overscroll-behavior:contain; min-width:0;
+  }
+  body.cg-layout #remote :is(.remotePage>.btn,.remoteFn) {
+    box-sizing:border-box; min-width:0; min-height:0; height:var(--land-row);
+    padding:0 2px; line-height:1.1; touch-action:pan-y;
+  }
+  body.cg-layout #remote .remoteFn {grid-row:2}
+  body.cg-layout #newTop .nt1 {height:32px;min-height:32px}
+  body.cg-layout #newTop :is(.nt2,.ntpick,.ntinfo,.nt2>button,.ntbox,.ntsync,.ntback,.ntauto,.ntpermit) {
+    height:32px;min-height:32px;max-height:32px
+  }
+  body.cg-layout {--cg-nav-height:52px}
+  body.cg-layout #navRoot {padding:2px 4px}
+  body.cg-layout #navRoot :is(.navb,.navv) {width:48px;height:48px;flex-basis:48px}
+  body.cg-layout #agentsFront #agTop {height:32px}
+  body.cg-layout #agentsFront #agMsgs,body.cg-layout :is(#filesystemFront,#tabChatFront) .cgMessages {
+    padding-block:2px 4px
+  }
+  body.cg-layout :is(#agentsFront #agMsgs,#filesystemFront .cgMessages,#tabChatFront .cgMessages) .agEntry .hd {margin:2px 0}
+  body.cg-layout :is(#agentsFront #agMsgs,#filesystemFront .cgMessages,#tabChatFront .cgMessages) .bubble {
+    padding-block:5px; margin-bottom:4px
+  }
+}
+
+
+:root {
+  --cg-surface:#0b0d10;--cg-glow:#252b33;--cg-light:#465769;--cg-dark:#15191f;
+  --cg-text:#f2f5f8;--cg-dim:#b3bdca;--cg-edge:#b9cbe0;--bg:var(--cg-surface);
+  --bg2:var(--cg-dark);--bg3:#10151b;--accent:var(--cg-edge);--text:var(--cg-text);--dim:var(--cg-dim);
+  --uifont:"Segoe UI",system-ui,sans-serif;--remote-w:114px;--cg-header-height:86px;
+  --cg-nav-face:linear-gradient(#252e39,#0e131a);
+}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid #92bdf0;outline-offset:-2px}
+button:disabled{cursor:default;color:var(--cg-dim)}
+#newTop{flex:none}
+.nt1,.nt2,.ntpick{display:flex;align-items:center}
+body.cg-layout #newTop .nt1{height:42px;padding:0 12px;gap:10px}
+body.cg-layout #newTop .nt2{height:44px;padding:0}
+body.cg-layout #newTop .nt2 .ntpick{flex:1 1 0;max-width:none}
+body.cg-layout #newTop .nt2 #cgRemote{flex:0 0 var(--remote-w);font-size:14px}
+.brand{font-weight:700;letter-spacing:.06em;margin-right:10px}
+.preview{font-size:12px;color:var(--cg-dim);margin-right:auto}
+.metric{color:var(--cg-text);font-size:13px;padding:5px 9px;border:1px solid #697788;border-radius:4px}
+body.cg-layout #newTop .ntbox{justify-content:start;padding:0 12px;gap:7px}
+.ntbox .prefix{font-size:12px;color:var(--cg-dim)}
+.ntbox .down{margin-left:auto}
+#tab-menu,.panel-menu{position:fixed;inset:auto;margin:0;padding:6px;background:var(--cg-dark);color:var(--cg-text);border:1px solid #68798b;border-radius:6px;box-shadow:0 8px 20px #000b}
+#tab-menu{top:85px;left:50px;width:240px;max-width:80vw}
+#tab-menu button{display:block;width:100%;min-height:37px;text-align:left;padding:7px 11px}
+#tab-menu [data-cli]{background:#354353}
+body.cg-layout .side{width:232px;border-right:1px solid #667587}
+.side-group{border-bottom:1px solid #b9cbe026}
+body.cg-layout .side .grp{width:100%;min-height:43px;padding-left:14px;border:0;gap:8px;font-size:15px;font-weight:600;list-style:none}
+.side .grp::before{content:"▸"}
+.side-group[open] .grp::before{content:"▾"}
+body.cg-layout .side .item{width:100%;min-height:34px;padding-left:27px;text-align:left;font-size:14px;color:var(--cg-dim)}
+.side .item::after{content:"›";margin-left:auto}
+.side-items{padding-bottom:5px}
+:is(.side .item,#tab-menu button,.settings-toolbar button,.menu-item):hover{background:#45596e77}
+body.cg-layout .termwrap{background:var(--cg-surface);flex:1 1 0;min-width:0;display:flex;flex-direction:column;height:auto}
+#filesystemFront{display:flex;flex:1 1 0;min-height:0;flex-direction:column}
+.cli-top{display:flex;align-items:center;flex-wrap:wrap;padding:10px 14px;gap:9px;border-bottom:1px solid #65738765;background:#161d26}
+.cli-top strong{font-size:14px;margin-right:auto}
+.cli-top button,.compose button,.prompt-demo button{padding:7px 11px;border:1px solid #637287;border-radius:6px;font-size:13px;background:#19212c}
+.cli-space{flex:1 1 auto;overflow:auto;min-height:0}
+.cli-terminal{min-height:240px;padding:19px 20px;font-family:Consolas,monospace;line-height:1.75;font-size:15px}
+.cli-terminal .muted{margin-bottom:8px}
+.voice-chat{width:min(100%,820px);margin:0 auto;padding:15px 24px 10px}
+.voice-chat h2{margin:0 0 13px;font-size:15px;color:var(--cg-text);font-weight:650}
+.voice-turn{margin-bottom:16px;max-width:92%}
+.voice-turn.user-turn{margin-left:auto}
+.voice-turn header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:5px;font-size:13px}
+.voice-turn.user-turn header{justify-content:flex-end}
+.voice-turn header span{color:var(--cg-dim)}
+.voice-turn time{color:var(--cg-dim);font-size:11px}
+.voice-turn header .replay-icon{color:var(--cg-dim);margin-inline:1px}
+.voice-turn p{line-height:1.55;font-size:19px;padding:10px 13px;border:1px solid #8193a966;border-radius:19px;background:linear-gradient(150deg,#26313f,#171e29);width:fit-content;max-width:100%}
+.voice-turn.user-turn p{margin-left:auto;background:linear-gradient(155deg,#465769,#222c39)}
+.chat-active .compose button:not(.composer-input){display:none}
+.voice-state{display:flex;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid #65738755}
+.voice-status-button{display:flex;justify-content:space-between;align-items:center;gap:9px;min-height:40px;min-width:0;padding:6px 10px;color:var(--cg-text);border:1px solid #65738785;border-radius:6px;background:#202a37;font-size:13px;line-height:1.25}
+.voice-status-button>span:last-child,.voice-ready{color:#8feab7;font-size:12px}
+.voice-ready{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}
+.voice-ready::before{content:"";width:7px;height:7px;border-radius:50%;background:#79dfa5}
+.phone-settings .line{align-items:center;min-height:46px}
+#panel-phone .phone-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 1px}
+.phone-actions button{padding:7px 11px;border:1px solid #637287;border-radius:6px;background:#19212c}
+.compose{display:flex;gap:7px;padding:9px 12px;align-items:stretch}
+.composer-input{flex:1 1 auto;padding:9px 12px;border:1px solid #657387;border-radius:7px;color:var(--cg-dim);background:#111821;min-width:0}
+.statusline{min-height:28px;border-top:1px solid #65738755;padding:4px 13px;font-size:12px;align-items:center;display:flex;justify-content:space-between;color:var(--cg-dim)}
+body.cg-layout #navRoot{display:flex;justify-content:center;align-items:center;height:86px;background:linear-gradient(var(--cg-glow),var(--cg-dark));border-color:#b9cbe026}
+body.cg-layout .remote{width:var(--remote-w);bottom:0}
+#remote .remotePage{overflow-y:auto}
+#remote .remotePage>.btn{min-height:37px;height:auto;flex:0 0 37px;font-size:13px;padding-inline:5px;white-space:normal}
+#remote .remoteFn{height:38px;min-height:38px;flex-basis:38px}
+body.cg-layout .showcase-panel{position:absolute;top:17px;bottom:auto;left:calc(50% - 274px);width:548px;min-width:0;max-width:calc(100% - 24px);max-height:calc(100% - 34px);padding:0;background:linear-gradient(#26303d,var(--cg-dark));border:1px solid #75879d;border-radius:10px;box-shadow:0 18px 46px #000b;overflow:auto}
+.settings-header{display:flex;justify-content:space-between;align-items:center;padding:14px 17px;border-bottom:1px solid #788da244}
+.settings-header h2{font-size:19px}
+.settings-header .close{font-size:23px;width:32px;height:32px}
+.settings-toolbar{display:flex;padding:0 12px;border-bottom:1px solid #788da244}
+.settings-toolbar button{padding:9px 10px;font-size:14px}
+.settings-body{padding:13px 16px 17px;font-size:14px}
+.settings-body:empty{padding:5px 0}
+.settings-body h3{font-size:15px;padding:3px 1px 10px;border:0}
+.panel-menu{top:183px;left:calc(50% - 252px);line-height:1.9;padding:6px 13px}
+.card{border:1px solid #788da253;border-radius:8px;padding:5px 11px;margin-bottom:7px;background:#10141b70}
+.card h3{padding-top:6px}
+.line{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;padding:8px 0;border-bottom:1px solid #788da233}
+.line:last-child{border-bottom:0}
+.line span{color:var(--cg-dim)}
+.line strong{font-weight:600;overflow-wrap:anywhere}
+.line select{min-height:32px;background:#111821;color:var(--cg-text);border:1px solid #718297;border-radius:4px;font-size:13px;padding:3px 7px}
+.menu-list{list-style:none;padding:0}
+.menu-list>li{display:flex;align-items:center;border-bottom:1px solid #788da233;min-height:37px}
+.menu-list :is(button,span){text-align:left;width:100%;padding:9px 7px}
+.menu-item{display:inline-flex}
+.menu-item:after{content:"›";margin-left:auto}
+.tag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin:0 0 10px}
+.tag-grid span{padding:6px;border:1px solid #788da255;border-radius:5px;font-size:13px}
+.registry{width:100%;border-collapse:collapse;text-align:left}
+.registry :is(th,td){padding:9px 7px;border-bottom:1px solid #788da233}
+.muted{color:var(--cg-dim)}
+@media(max-width:999px){
+  body.cg-layout{--cg-header-height:80px}
+  body.cg-layout #newTop .nt1{height:42px;padding:0 6px}
+  body.cg-layout #newTop .nt2{height:38px}
+  body.cg-layout #newTop .nt2 #cgRemote{flex-basis:57px;font-size:12px}
+  body.cg-layout #newTop .ntbox{padding:0 4px;gap:3px;font-size:12px}
+  .ntbox .prefix{display:none}
+  .metric{font-size:11px;padding:3px}
+  .brand{margin-right:0}
+  .preview{font-size:10px}
+  #tab-menu{top:80px;left:7px}
+  body.cg-layout .showcase-panel{left:12px;top:12px}
+  .panel-menu{left:20px;top:156px}
+  .cli-top strong{flex-basis:100%}
+  .voice-chat{padding:12px 12px 5px}
+  .chat-active .cli-top{display:none}
+  .voice-turn{max-width:92%;margin-bottom:14px}
+  .voice-turn p{font-size:17px;padding:9px 11px}
+  .voice-state{padding:5px 8px;gap:5px}
+  .voice-status-button{flex:1;padding:5px 7px;gap:4px;min-height:42px;font-size:12px}
+  .voice-ready{margin-left:1px;font-size:11px}
+  .compose{padding:6px 8px;gap:5px}
+  .compose button{padding:5px 7px;font-size:11px}
+  body.cg-layout #navRoot{height:74px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+}
+  </style>
+</head>
+<body class="cg-layout cg-side-open cg-remote-open">
+  <header id="newTop" aria-label="Workspace controls">
+    <div class="nt1"><strong class="brand">COREGRAM</strong><span class="preview">Offline preview</span>
+      <button type="button" class="metric" data-panel="context">Context —</button>
+      <button type="button" class="metric" data-panel="usage">Usage —</button>
+    </div>
+    <div class="nt2">
+      <button type="button" id="cgMenu" data-drawer="side" aria-label="Left menu" aria-expanded="true" aria-controls="side-menu">☰</button>
+      <div class="ntpick">
+        <button type="button" class="ntbox" popovertarget="tab-menu" aria-label="Tabs"><span class="prefix">Tab</span><strong>COREGRAM CLI</strong><span class="down">▾</span></button>
+        <button type="button" class="ntbox" data-panel="input"><span class="prefix">Microphone</span><strong>Follow tab</strong><span class="down">▾</span></button>
+        <button type="button" class="ntbox" data-panel="output"><span class="prefix">Reading</span><strong>Follow tab</strong><span class="down">▾</span></button>
+      </div>
+      <button type="button" id="cgRemote" data-drawer="remote" aria-label="Right remote" aria-expanded="true" aria-controls="remote">Remote</button>
+    </div>
+    <div id="tab-menu" popover aria-label="Tabs">
+      <button type="button" class="menu-item" data-panel="codex">Codex</button>
+      <button type="button" class="menu-item" data-panel="claude">Claude Code</button>
+      <button type="button" class="menu-item" data-panel="agents">Multi-Agents</button>
+      <button type="button" data-cli>COREGRAM CLI</button>
+      <button type="button" class="menu-item" data-panel="browser">Browser</button>
+      <button type="button" class="menu-item" data-panel="gemini">Gemini CLI</button>
+      <button type="button" class="menu-item" data-panel="opencode">OpenCode</button>
+      <button type="button" class="menu-item" data-panel="status">Diagnostics</button>
+      <button type="button" class="menu-item" data-panel="ollama">Ollama</button>
+      <button type="button" class="menu-item" data-panel="local-models">GEMMA4</button>
+    </div>
+  </header>
+  <main class="main">
+    <div class="left-drawer">
+      <nav class="side" id="side-menu" aria-label="Left menu">
+        <details class="side-group" id="group-tools"><summary class="grp">Tools</summary>
+          <div class="side-items"><button type="button" class="item" data-panel="browser">COREGRAM Browser</button>
+            <button type="button" class="item" data-panel="watch">Watcher</button>
+            <button type="button" class="item" data-panel="screens">Screenshot</button>
+            <button type="button" class="item" data-panel="downloads">Downloads</button>
+            <button type="button" class="item" data-panel="page-audio">Download Page Audio</button>
+            <button type="button" class="item" data-panel="image">Forge (Image)</button>
+            <button type="button" class="item" data-panel="timer">Automatic Message Timer</button></div>
+        </details>
+        <details class="side-group" id="group-agents"><summary class="grp">Agents</summary>
+          <div class="side-items"><button type="button" class="item" data-panel="rules">COREGRAM Rules</button>
+            <button type="button" class="item" data-panel="gemini">Gemini CLI</button>
+            <button type="button" class="item" data-panel="boot">Edit Boot Text</button>
+            <button type="button" class="item" data-panel="registry">Agent Registry</button>
+            <button type="button" class="item" data-panel="filesystem">Filesystem MCP</button>
+            <button type="button" class="item" data-panel="models">Model</button>
+            <button type="button" class="item" data-panel="agents">Multi-Agents</button></div>
+        </details>
+        <details class="side-group" id="group-configuration"><summary class="grp">CONFIG</summary>
+          <div class="side-items"><button type="button" class="item" data-panel="appearance">Appearance</button>
+            <button type="button" class="item" data-panel="opencode">OpenCode</button>
+            <button type="button" class="item" data-panel="menus">Menu</button>
+            <button type="button" class="item" data-panel="hooks">Memory and Hook Injection</button>
+            <button type="button" class="item" data-panel="triggers">Memory Triggers</button></div>
+        </details>
+        <details class="side-group" id="group-audio"><summary class="grp">Audio</summary>
+          <div class="side-items"><button type="button" class="item" data-panel="tts">VOICEVOX</button>
+            <button type="button" class="item" data-panel="asr">Speech Recognition</button>
+            <button type="button" class="item" data-panel="tts">Speech Synthesis</button></div>
+        </details>
+        <details class="side-group" id="group-individual-restart"><summary class="grp">Individual Restart</summary>
+          <div class="side-items"><button type="button" class="item" data-panel="dictionary">Speech Dictionary</button>
+            <button type="button" class="item" data-panel="files">File Component</button>
+            <button type="button" class="item" data-panel="status">Status Component</button>
+            <button type="button" class="item" data-panel="settings">Settings Component</button>
+            <button type="button" class="item" data-panel="notes">Notes Component</button>
+            <button type="button" class="item" data-panel="models">Model Component</button>
+            <button type="button" class="item" data-panel="updates">App Update Component</button>
+            <button type="button" class="item" data-panel="cli-settings">Shared CLI Settings</button>
+            <button type="button" class="item" data-panel="codex">Codex Management</button></div>
+        </details>
+        <details class="side-group" id="group-services"><summary class="grp">Services</summary>
+          <div class="side-items"><button type="button" class="item" data-panel="line">LINE</button>
+            <button type="button" class="item" data-panel="usage">Usage Monitor</button>
+            <button type="button" class="item" data-panel="ollama">Ollama</button>
+            <button type="button" class="item" data-panel="agents">Multi-Agents</button>
+            <button type="button" class="item" data-panel="launcher">COREGRAM Launcher</button>
+            <button type="button" class="item" data-panel="local-models">GEMMA4 12B (llama.cpp)</button>
+            <button type="button" class="item" data-panel="local-models">GEMMA4 12B (Docker)</button></div>
+        </details>
+        <details class="side-group" id="group-memory"><summary class="grp">Memory System</summary>
+          <div class="side-items"><button type="button" class="item" data-panel="recall">Shared Library</button>
+            <button type="button" class="item" data-panel="recall">Shared Library 2</button>
+            <button type="button" class="item" data-panel="recall">Multi-Agents Library</button></div>
+        </details>
+        <details class="side-group" id="group-codex"><summary class="grp">Codex</summary>
+          <div class="side-items"><button type="button" class="item" data-panel="codex">Codex</button>
+            <button type="button" class="item" data-panel="usage">Quota Monitor</button></div>
+        </details>
+      </nav>
+    </div>
+    <section class="termwrap" aria-label="COREGRAM CLI">
+      <section id="filesystemFront">
+        <header class="cli-top">
+          <strong>COREGRAM CLI</strong>
+          <button type="button" data-panel="models" aria-label="Select model">llama.cpp · gemma-4-12b-aeon</button>
+          <button type="button" data-panel="cli-settings">Settings</button>
+        </header>
+        <div class="cli-space">
+          <section class="voice-chat coregramChat cgApprovedChat" id="conversation-view" aria-labelledby="shared-chat-title" hidden>
+            <h2 id="shared-chat-title">Shared Chat</h2>
+            <article class="voice-turn user-turn">
+              <header class="cgName user"><strong>You</strong><time datetime="09:12">09:12</time><span>Voice input</span></header>
+              <p>What did we decide to bring to the workshop?</p>
+            </article>
+            <article class="voice-turn">
+              <header class="cgName"><strong>COREGRAM CLI</strong><span class="replay-icon" aria-hidden="true">🔊</span><time datetime="09:12">09:12</time><span>Read aloud</span></header>
+              <p>The camera, spare batteries, and a printed route.</p>
+            </article>
+            <article class="voice-turn user-turn">
+              <header class="cgName user"><strong>You</strong><time datetime="09:13">09:13</time><span>Voice input</span></header>
+              <p>Put that back in view for next time.</p>
+            </article>
+            <article class="voice-turn">
+              <header class="cgName"><strong>COREGRAM CLI</strong><span class="replay-icon" aria-hidden="true">🔊</span><time datetime="09:13">09:13</time><span>Read aloud</span></header>
+              <p>The workshop checklist is in your current topics.</p>
+            </article>
+          </section>
+          <div class="cli-terminal" id="terminal-view"><p class="muted">COREGRAM CLI</p><span aria-hidden="true">&gt;</span></div>
+        </div>
+        <div class="voice-state" aria-label="Preview voice state">
+          <button type="button" class="voice-status-button" data-panel="phone"><span>Microphone</span><span>On</span></button>
+          <button type="button" class="voice-status-button" data-panel="phone"><span>Read Aloud</span><span>On</span></button>
+          <span class="voice-ready">Listening</span>
+        </div>
+        <div class="compose"><span class="composer-input">Message…</span><button type="button" disabled>Stop Generation</button><button type="button" disabled>Send</button></div>
+      </section>
+      <div class="statusline"><span>Tab <strong>COREGRAM CLI</strong></span><span>Model <strong>gemma-4-12b-aeon</strong></span></div>
+      <nav id="navRoot" aria-label="Bottom controls">
+        <button type="button" class="navb" data-act="attach" data-panel="quick" aria-label="Quick Menu"><span class="dish">+</span></button>
+        <button type="button" class="navb" id="navMute" aria-label="Stop microphone" data-panel="phone"><span class="dish">STOP</span></button>
+        <button type="button" class="navv" aria-label="VAD and phone voice settings" data-panel="phone"><span class="dish">VAD</span></button>
+        <button type="button" class="navb" data-panel="approval" aria-label="Approvals"><span class="dish">OK</span></button>
+        <button type="button" class="navb" data-chat-toggle aria-label="Open Shared Chat"><span class="dish">Chat</span></button>
+      </nav>
+    </section>
+    <section class="panel open showcase-panel" id="panel-quick" aria-labelledby="title-quick" hidden>
+      <header class="settings-header"><h2 id="title-quick">Quick Menu</h2><button type="button" class="close" data-close aria-label="Close Quick Menu">×</button></header>
+      
+      <div class="settings-body"><div class="tag-grid"><span>Files</span><span>Photo</span><span>Clipboard</span></div><ul class="menu-list"><li><button type="button" class="menu-item" data-panel="models">Model</button></li><li><button type="button" class="menu-item" data-panel="agents">Multi-Agents</button></li><li><button type="button" class="menu-item" data-panel="speech">Voice Settings</button></li><li><button type="button" class="menu-item" data-panel="usage">Usage</button></li><li><button type="button" class="menu-item" data-panel="mcp">COREGRAM MCP</button></li><li><button type="button" class="menu-item" data-panel="memory">LLL</button></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-models" aria-labelledby="title-models" hidden>
+      <header class="settings-header"><h2 id="title-models">Model</h2><button type="button" class="close" data-close aria-label="Close Model">×</button></header>
+      
+      <div class="settings-body"><div class="card"><h3>Conversation Partner and Model</h3>
+ <div class="line"><span>Active tab</span><strong>COREGRAM CLI</strong></div>
+ <label class="line"><span>Connection and provider</span><select aria-label="Connection and provider"><option>llama.cpp (GEMMA4, local)</option><option>Ollama (local)</option><option>Mistral API</option><option>Reflection API</option><option>Gemini API</option><option>Vertex AI</option><option>OpenRouter</option><option>Claude</option><option>OpenAI API</option></select></label>
+ <label class="line"><span>Model</span><select aria-label="Model"><option>gemma-4-12b-aeon</option><option>mistral-medium-latest</option><option>Beam-1.0-501B-A23B</option><option>gemini-3-flash-preview</option><option>nvidia/nemotron-3-super-120b-a12b:free</option><option>gpt-6.1-terra</option></select></label></div><h3>Connection and Provider</h3><div class="card"><div class="line"><span>llama.cpp (GEMMA4, local)</span><strong>gemma-4-12b-aeon</strong></div><div class="line"><span>Ollama (local)</span><strong>—</strong></div><div class="line"><span>Mistral API</span><strong>mistral-medium-latest</strong></div><div class="line"><span>Reflection API</span><strong>Beam-1.0-501B-A23B</strong></div><div class="line"><span>Gemini API</span><strong>gemini-3-flash-preview</strong></div><div class="line"><span>Vertex AI</span><strong>gemini-3-flash-preview</strong></div><div class="line"><span>OpenRouter</span><strong>nvidia/nemotron-3-super-120b-a12b:free</strong></div><div class="line"><span>Claude</span><strong>—</strong></div><div class="line"><span>OpenAI API</span><strong>gpt-6.1-terra</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-local-models" aria-labelledby="title-local-models" hidden>
+      <header class="settings-header"><h2 id="title-local-models">Local Models</h2><button type="button" class="close" data-close aria-label="Close Local Models">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>GEMMA4 12B (llama.cpp)</span><strong>gemma-4-12b-aeon</strong></div><div class="line"><span>GEMMA4 12B (Docker)</span><strong>—</strong></div><div class="line"><span>Ollama</span><strong>—</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-cli-settings" aria-labelledby="title-cli-settings" hidden>
+      <header class="settings-header"><h2 id="title-cli-settings">COREGRAM CLI Settings</h2><button type="button" class="close" data-close aria-label="Close COREGRAM CLI Settings">×</button></header>
+      
+      <div class="settings-body"><ul class="menu-list"><li><button type="button" class="menu-item" data-panel="models">Conversation Partner and Model</button></li><li><button type="button" class="menu-item" data-panel="context">Context and Display</button></li><li><button type="button" class="menu-item" data-panel="recall">Save and Recall</button></li><li><button type="button" class="menu-item" data-panel="tts">Voice</button></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-speech" aria-labelledby="title-speech" hidden>
+      <header class="settings-header"><h2 id="title-speech">Audio</h2><button type="button" class="close" data-close aria-label="Close Audio">×</button></header>
+      <div class="settings-toolbar"><button type="button" popovertarget="file-speech">File ▾</button><button type="button" popovertarget="edit-speech">Edit ▾</button><div class="panel-menu" id="file-speech" popover>Save<br>Load<br>Reset to Defaults<br>Update</div><div class="panel-menu" id="edit-speech" popover>Undo<br>Redo<br>Copy<br>Paste</div></div>
+      <div class="settings-body"><ul class="menu-list"><li><button type="button" class="menu-item" data-panel="asr">Speech Recognition</button></li><li><button type="button" class="menu-item" data-panel="tts">Speech Synthesis</button></li><li><button type="button" class="menu-item" data-panel="dictionary">Speech Dictionary</button></li><li><button type="button" class="menu-item" data-panel="voices">Voice Assignments</button></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-asr" aria-labelledby="title-asr" hidden>
+      <header class="settings-header"><h2 id="title-asr">Speech Recognition (ASR)</h2><button type="button" class="close" data-close aria-label="Close Speech Recognition (ASR)">×</button></header>
+      <div class="settings-toolbar"><button type="button" popovertarget="file-asr">File ▾</button><button type="button" popovertarget="edit-asr">Edit ▾</button><div class="panel-menu" id="file-asr" popover>Save<br>Load<br>Reset to Defaults<br>Update</div><div class="panel-menu" id="edit-asr" popover>Undo<br>Redo<br>Copy<br>Paste</div></div>
+      <div class="settings-body"><ul class="menu-list"><li><span>Whisper</span></li><li><span>Haas-ja v1.0</span></li><li><span>Kanaria v1.0</span></li><li><span>Haas-ja Dialogue</span></li><li><span>Haas-ja v1.5</span></li><li><span>Web Speech</span></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-tts" aria-labelledby="title-tts" hidden>
+      <header class="settings-header"><h2 id="title-tts">Speech Synthesis (TTS)</h2><button type="button" class="close" data-close aria-label="Close Speech Synthesis (TTS)">×</button></header>
+      <div class="settings-toolbar"><button type="button" popovertarget="file-tts">File ▾</button><button type="button" popovertarget="edit-tts">Edit ▾</button><div class="panel-menu" id="file-tts" popover>Save<br>Load<br>Reset to Defaults<br>Update</div><div class="panel-menu" id="edit-tts" popover>Undo<br>Redo<br>Copy<br>Paste</div></div>
+      <div class="settings-body"><ul class="menu-list"><li><span>VOICEVOX</span></li><li><span>Aivis</span></li><li><span>Qwen Clone</span></li><li><span>COEIROINK</span></li><li><span>ZONOS3-Mini</span></li><li><span>Pocket TTS (Japanese)</span></li><li><span>IndexTTS 2.5</span></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-voices" aria-labelledby="title-voices" hidden>
+      <header class="settings-header"><h2 id="title-voices">Voice Assignments</h2><button type="button" class="close" data-close aria-label="Close Voice Assignments">×</button></header>
+      <div class="settings-toolbar"><button type="button" popovertarget="file-voices">File ▾</button><button type="button" popovertarget="edit-voices">Edit ▾</button><div class="panel-menu" id="file-voices" popover>Save<br>Load<br>Reset to Defaults<br>Update</div><div class="panel-menu" id="edit-voices" popover>Undo<br>Redo<br>Copy<br>Paste</div></div>
+      <div class="settings-body"><div class="card"><div class="line"><span>Reading destination</span><strong>Follow tab</strong></div><div class="line"><span>Speech engine</span><strong>—</strong></div><div class="line"><span>Voice</span><strong>—</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-image" aria-labelledby="title-image" hidden>
+      <header class="settings-header"><h2 id="title-image">Image Generation</h2><button type="button" class="close" data-close aria-label="Close Image Generation">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Tool</span><strong>IMAGE_GEN</strong></div><div class="line"><span>Image engine</span><strong>Forge</strong></div><div class="line"><span>Launcher</span><strong>Stability Matrix</strong></div></div><button type="button" class="menu-item" data-panel="mcp">IMAGE_GEN</button><div class="card prompt-demo"><div class="line"><span>Prompt</span><strong>—</strong></div><div class="line"><span>Negative prompt</span><strong>—</strong></div><button type="button" disabled>Generate</button></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-mcp" aria-labelledby="title-mcp" hidden>
+      <header class="settings-header"><h2 id="title-mcp">COREGRAM MCP</h2><button type="button" class="close" data-close aria-label="Close COREGRAM MCP">×</button></header>
+      
+      <div class="settings-body"><h3>Skills over MCP</h3><div class="tag-grid"><span>DELEGATE</span><span>RECALL</span><span>TABGATE</span><span>TABPRESS</span><span>LLL</span><span>B</span><span>GPS</span><span>BROWSER</span><span>IMAGE_GEN</span><span>MAIL</span><span>LINE</span><span>COMMIT</span><span>CODEX_ACCOUNT</span><span>TIMER</span></div><ul class="menu-list"><li><button type="button" class="menu-item" data-panel="mcp">COREGRAM MCP</button></li><li><button type="button" class="menu-item" data-panel="filesystem">Filesystem MCP</button></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-usage" aria-labelledby="title-usage" hidden>
+      <header class="settings-header"><h2 id="title-usage">Usage</h2><button type="button" class="close" data-close aria-label="Close Usage">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Session usage</span><strong>—</strong></div><div class="line"><span>Weekly usage</span><strong>—</strong></div><div class="line"><span>API usage</span><strong>—</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-status" aria-labelledby="title-status" hidden>
+      <header class="settings-header"><h2 id="title-status">Service Monitoring</h2><button type="button" class="close" data-close aria-label="Close Service Monitoring">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Usage Monitor</span><strong>—</strong></div><div class="line"><span>LLL</span><strong>—</strong></div><div class="line"><span>Multi-Agents</span><strong>—</strong></div><div class="line"><span>GEMMA4 12B (llama.cpp)</span><strong>—</strong></div><div class="line"><span>Speech Recognition</span><strong>—</strong></div><div class="line"><span>Speech Synthesis</span><strong>—</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-approval" aria-labelledby="title-approval" hidden>
+      <header class="settings-header"><h2 id="title-approval">Approvals</h2><button type="button" class="close" data-close aria-label="Close Approvals">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Pending requests</span><strong>—</strong></div><div class="line"><span>Automatic approval</span><strong>—</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-memory" aria-labelledby="title-memory" hidden>
+      <header class="settings-header"><h2 id="title-memory">LLL</h2><button type="button" class="close" data-close aria-label="Close LLL">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Current Topics</span><strong>—</strong></div><div class="line"><span>Marks</span><strong>—</strong></div><div class="line"><span>Shelf</span><strong>—</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-recall" aria-labelledby="title-recall" hidden>
+      <header class="settings-header"><h2 id="title-recall">Recall</h2><button type="button" class="close" data-close aria-label="Close Recall">×</button></header>
+      
+      <div class="settings-body"><ul class="menu-list"><li><button type="button" class="menu-item" data-panel="memory">LLL</button></li><li><span>Original Text</span></li><li><span>Memory Factory</span></li><li><span>Memory Layer</span></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-registry" aria-labelledby="title-registry" hidden>
+      <header class="settings-header"><h2 id="title-registry">Agent Registry</h2><button type="button" class="close" data-close aria-label="Close Agent Registry">×</button></header>
+      
+      <div class="settings-body"><table class="registry"><thead><tr><th>Display Name</th><th>Host</th><th>Model</th></tr></thead><tbody><tr><td>—</td><td>COREGRAM CLI</td><td>—</td></tr></tbody></table></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-appearance" aria-labelledby="title-appearance" hidden>
+      <header class="settings-header"><h2 id="title-appearance">Appearance</h2><button type="button" class="close" data-close aria-label="Close Appearance">×</button></header>
+      <div class="settings-toolbar"><button type="button" popovertarget="file-appearance">File ▾</button><button type="button" popovertarget="edit-appearance">Edit ▾</button><div class="panel-menu" id="file-appearance" popover>Save<br>Load<br>Reset to Defaults<br>Update</div><div class="panel-menu" id="edit-appearance" popover>Undo<br>Redo<br>Copy<br>Paste</div></div>
+      <div class="settings-body"><div class="card"><div class="line"><span>Theme</span><strong>Graphite Mist</strong></div><div class="line"><span>Interface Font</span><strong>System</strong></div><div class="line"><span>Conversation Font</span><strong>System</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-menus" aria-labelledby="title-menus" hidden>
+      <header class="settings-header"><h2 id="title-menus">Menu</h2><button type="button" class="close" data-close aria-label="Close Menu">×</button></header>
+      <div class="settings-toolbar"><button type="button" popovertarget="file-menus">File ▾</button><button type="button" popovertarget="edit-menus">Edit ▾</button><div class="panel-menu" id="file-menus" popover>Save<br>Load<br>Reset to Defaults<br>Update</div><div class="panel-menu" id="edit-menus" popover>Undo<br>Redo<br>Copy<br>Paste</div></div>
+      <div class="settings-body"><ul class="menu-list"><li><span>Left Menu</span></li><li><span>Right Remote</span></li><li><span>Quick Menu</span></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-commands" aria-labelledby="title-commands" hidden>
+      <header class="settings-header"><h2 id="title-commands">Commands</h2><button type="button" class="close" data-close aria-label="Close Commands">×</button></header>
+      
+      <div class="settings-body"><div class="tag-grid"><span>Help</span><span>Model</span><span>Recall</span><span>Exit</span></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-arrows" aria-labelledby="title-arrows" hidden>
+      <header class="settings-header"><h2 id="title-arrows">Arrow Keys</h2><button type="button" class="close" data-close aria-label="Close Arrow Keys">×</button></header>
+      
+      <div class="settings-body"><div class="tag-grid"><span>Up</span><span>Down</span><span>Left</span><span>Right</span></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-boot" aria-labelledby="title-boot" hidden>
+      <header class="settings-header"><h2 id="title-boot">BOOT</h2><button type="button" class="close" data-close aria-label="Close BOOT">×</button></header>
+      
+      <div class="settings-body"><ul class="menu-list"><li><span>Startup Instructions</span></li><li><span>SOUL Layer</span></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-delegate" aria-labelledby="title-delegate" hidden>
+      <header class="settings-header"><h2 id="title-delegate">DELEGATE</h2><button type="button" class="close" data-close aria-label="Close DELEGATE">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Delivery</span><strong>—</strong></div><div class="line"><span>Recipient</span><strong>—</strong></div><div class="line"><span>Approval</span><strong>—</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-context" aria-labelledby="title-context" hidden>
+      <header class="settings-header"><h2 id="title-context">Context and Display</h2><button type="button" class="close" data-close aria-label="Close Context and Display">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Context</span><strong>—</strong></div><div class="line"><span>Session</span><strong>—</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-input" aria-labelledby="title-input" hidden>
+      <header class="settings-header"><h2 id="title-input">Microphone Destination</h2><button type="button" class="close" data-close aria-label="Close Microphone Destination">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Current tab</span><strong>COREGRAM CLI</strong></div><div class="line"><span>Routing</span><strong>Follow tab</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-output" aria-labelledby="title-output" hidden>
+      <header class="settings-header"><h2 id="title-output">Reading Destination</h2><button type="button" class="close" data-close aria-label="Close Reading Destination">×</button></header>
+      
+      <div class="settings-body"><div class="card"><div class="line"><span>Current tab</span><strong>COREGRAM CLI</strong></div><div class="line"><span>Routing</span><strong>Follow tab</strong></div></div></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-view" aria-labelledby="title-view" hidden>
+      <header class="settings-header"><h2 id="title-view">View</h2><button type="button" class="close" data-close aria-label="Close View">×</button></header>
+      
+      <div class="settings-body"><ul class="menu-list"><li><button type="button" class="menu-item" data-view="conversation">Shared Chat</button></li><li><button type="button" class="menu-item" data-view="terminal">CLI</button></li></ul></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-phone" aria-labelledby="title-phone" hidden>
+      <header class="settings-header"><h2 id="title-phone">Phone</h2><button type="button" class="close" data-close aria-label="Close Phone">×</button></header>
+      <div class="settings-body phone-settings">
+        <div class="card">
+          <div class="line"><span>Microphone</span><strong>On</strong></div>
+          <div class="line"><span>Read Aloud</span><strong>On</strong></div>
+          <div class="line"><span>Voice Gate (f0)</span><strong>On</strong></div>
+          <div class="line"><span>Stream Terminal</span><strong>On</strong></div>
+          <div class="line"><span>Keyboard</span><strong>Off</strong></div>
+        </div>
+        <div class="phone-actions">
+          <button type="button" disabled>Send</button>
+          <button type="button" disabled>Stop</button>
+          <button type="button" disabled>Read Again</button>
+          <button type="button" disabled>Hide Screen</button>
+        </div>
+        <div class="card">
+          <div class="line"><span>Status</span><strong>Listening</strong></div>
+          <div class="line"><span>Recognized Text</span><strong>Put that back in view for next time.</strong></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-browser" aria-labelledby="title-browser" hidden>
+      <header class="settings-header"><h2 id="title-browser">COREGRAM Browser</h2><button type="button" class="close" data-close aria-label="Close COREGRAM Browser">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-watch" aria-labelledby="title-watch" hidden>
+      <header class="settings-header"><h2 id="title-watch">Watcher</h2><button type="button" class="close" data-close aria-label="Close Watcher">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-screens" aria-labelledby="title-screens" hidden>
+      <header class="settings-header"><h2 id="title-screens">Screenshot</h2><button type="button" class="close" data-close aria-label="Close Screenshot">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-downloads" aria-labelledby="title-downloads" hidden>
+      <header class="settings-header"><h2 id="title-downloads">Downloads</h2><button type="button" class="close" data-close aria-label="Close Downloads">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-page-audio" aria-labelledby="title-page-audio" hidden>
+      <header class="settings-header"><h2 id="title-page-audio">Download Page Audio</h2><button type="button" class="close" data-close aria-label="Close Download Page Audio">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-timer" aria-labelledby="title-timer" hidden>
+      <header class="settings-header"><h2 id="title-timer">Automatic Message Timer</h2><button type="button" class="close" data-close aria-label="Close Automatic Message Timer">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-rules" aria-labelledby="title-rules" hidden>
+      <header class="settings-header"><h2 id="title-rules">COREGRAM Rules</h2><button type="button" class="close" data-close aria-label="Close COREGRAM Rules">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-gemini" aria-labelledby="title-gemini" hidden>
+      <header class="settings-header"><h2 id="title-gemini">Gemini CLI</h2><button type="button" class="close" data-close aria-label="Close Gemini CLI">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-filesystem" aria-labelledby="title-filesystem" hidden>
+      <header class="settings-header"><h2 id="title-filesystem">Filesystem MCP</h2><button type="button" class="close" data-close aria-label="Close Filesystem MCP">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-agents" aria-labelledby="title-agents" hidden>
+      <header class="settings-header"><h2 id="title-agents">Multi-Agents</h2><button type="button" class="close" data-close aria-label="Close Multi-Agents">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-opencode" aria-labelledby="title-opencode" hidden>
+      <header class="settings-header"><h2 id="title-opencode">OpenCode</h2><button type="button" class="close" data-close aria-label="Close OpenCode">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-hooks" aria-labelledby="title-hooks" hidden>
+      <header class="settings-header"><h2 id="title-hooks">Memory and Hook Injection</h2><button type="button" class="close" data-close aria-label="Close Memory and Hook Injection">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-triggers" aria-labelledby="title-triggers" hidden>
+      <header class="settings-header"><h2 id="title-triggers">Memory Triggers</h2><button type="button" class="close" data-close aria-label="Close Memory Triggers">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-dictionary" aria-labelledby="title-dictionary" hidden>
+      <header class="settings-header"><h2 id="title-dictionary">Speech Dictionary</h2><button type="button" class="close" data-close aria-label="Close Speech Dictionary">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-files" aria-labelledby="title-files" hidden>
+      <header class="settings-header"><h2 id="title-files">File Component</h2><button type="button" class="close" data-close aria-label="Close File Component">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-settings" aria-labelledby="title-settings" hidden>
+      <header class="settings-header"><h2 id="title-settings">Settings Component</h2><button type="button" class="close" data-close aria-label="Close Settings Component">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-notes" aria-labelledby="title-notes" hidden>
+      <header class="settings-header"><h2 id="title-notes">Notes Component</h2><button type="button" class="close" data-close aria-label="Close Notes Component">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-updates" aria-labelledby="title-updates" hidden>
+      <header class="settings-header"><h2 id="title-updates">App Update Component</h2><button type="button" class="close" data-close aria-label="Close App Update Component">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-codex" aria-labelledby="title-codex" hidden>
+      <header class="settings-header"><h2 id="title-codex">Codex Management</h2><button type="button" class="close" data-close aria-label="Close Codex Management">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-line" aria-labelledby="title-line" hidden>
+      <header class="settings-header"><h2 id="title-line">LINE</h2><button type="button" class="close" data-close aria-label="Close LINE">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-ollama" aria-labelledby="title-ollama" hidden>
+      <header class="settings-header"><h2 id="title-ollama">Ollama</h2><button type="button" class="close" data-close aria-label="Close Ollama">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-launcher" aria-labelledby="title-launcher" hidden>
+      <header class="settings-header"><h2 id="title-launcher">COREGRAM Launcher</h2><button type="button" class="close" data-close aria-label="Close COREGRAM Launcher">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-claude" aria-labelledby="title-claude" hidden>
+      <header class="settings-header"><h2 id="title-claude">Claude Code</h2><button type="button" class="close" data-close aria-label="Close Claude Code">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-compact" aria-labelledby="title-compact" hidden>
+      <header class="settings-header"><h2 id="title-compact">Compact</h2><button type="button" class="close" data-close aria-label="Close Compact">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-stop-reading" aria-labelledby="title-stop-reading" hidden>
+      <header class="settings-header"><h2 id="title-stop-reading">Stop Reading</h2><button type="button" class="close" data-close aria-label="Close Stop Reading">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-mic-off" aria-labelledby="title-mic-off" hidden>
+      <header class="settings-header"><h2 id="title-mic-off">Mic Off</h2><button type="button" class="close" data-close aria-label="Close Mic Off">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-read-again" aria-labelledby="title-read-again" hidden>
+      <header class="settings-header"><h2 id="title-read-again">Read Again</h2><button type="button" class="close" data-close aria-label="Close Read Again">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-vad" aria-labelledby="title-vad" hidden>
+      <header class="settings-header"><h2 id="title-vad">VAD</h2><button type="button" class="close" data-close aria-label="Close VAD">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-emergency" aria-labelledby="title-emergency" hidden>
+      <header class="settings-header"><h2 id="title-emergency">Emergency Stop</h2><button type="button" class="close" data-close aria-label="Close Emergency Stop">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-run" aria-labelledby="title-run" hidden>
+      <header class="settings-header"><h2 id="title-run">Run</h2><button type="button" class="close" data-close aria-label="Close Run">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-optimize" aria-labelledby="title-optimize" hidden>
+      <header class="settings-header"><h2 id="title-optimize">Optimize</h2><button type="button" class="close" data-close aria-label="Close Optimize">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-mode" aria-labelledby="title-mode" hidden>
+      <header class="settings-header"><h2 id="title-mode">Mode</h2><button type="button" class="close" data-close aria-label="Close Mode">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-reject" aria-labelledby="title-reject" hidden>
+      <header class="settings-header"><h2 id="title-reject">Reject</h2><button type="button" class="close" data-close aria-label="Close Reject">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-newline" aria-labelledby="title-newline" hidden>
+      <header class="settings-header"><h2 id="title-newline">New Line</h2><button type="button" class="close" data-close aria-label="Close New Line">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+    <section class="panel open showcase-panel" id="panel-clear" aria-labelledby="title-clear" hidden>
+      <header class="settings-header"><h2 id="title-clear">Clear</h2><button type="button" class="close" data-close aria-label="Close Clear">×</button></header>
+      
+      <div class="settings-body"></div>
+    </section>
+  </main>
+  <nav class="remote" id="remote" aria-label="Right remote">
+    <div class="remotePage" id="remote-front">
+      <button type="button" class="btn" data-panel="compact">Compact</button>
+      <button type="button" class="btn" data-panel="models">Model</button>
+      <button type="button" class="btn" data-panel="boot">BOOT</button>
+      <button type="button" class="btn" data-panel="commands">Commands</button>
+      <button type="button" class="btn" data-panel="arrows">Arrow Keys</button>
+      <button type="button" class="btn" data-panel="stop-reading">Stop Reading</button>
+      <button type="button" class="btn" data-panel="approval">Approve</button>
+      <button type="button" class="btn" data-panel="mic-off">Mic Off</button>
+      <button type="button" class="btn" data-panel="read-again">Read Again</button>
+      <button type="button" class="btn" data-panel="vad">VAD</button>
+      <button type="button" class="btn" data-panel="delegate">DELEGATE</button>
+      <button type="button" class="btn" data-panel="emergency">Emergency Stop</button>
+      <button type="button" class="btn" data-panel="run">Run</button>
+    </div>
+    <div class="remotePage" id="remote-back" hidden>
+      <button type="button" class="btn" data-panel="context">Context</button>
+      <button type="button" class="btn" data-panel="optimize">Optimize</button>
+      <button type="button" class="btn" data-panel="mode">Mode</button>
+      <button type="button" class="btn" data-panel="reject">Reject</button>
+      <button type="button" class="btn" data-panel="newline">New Line</button>
+      <button type="button" class="btn" data-panel="clear">Clear</button>
+    </div>
+    <button type="button" class="btn remoteFn" data-flip aria-label="Other remote page" aria-pressed="false">Fn</button>
+  </nav>
+  <script>const body=document.body;
+let panel;
+let trigger;
+function setChat(showChat){
+  document.getElementById('conversation-view').hidden=!showChat;
+  document.getElementById('terminal-view').hidden=showChat;
+  body.classList.toggle('chat-active',showChat);
+  const button=document.querySelector('[data-chat-toggle]');
+  button.setAttribute('aria-label',showChat?'Open CLI':'Open Shared Chat');
+  button.firstElementChild.textContent=showChat?'CLI':'Chat';
+}
+if(matchMedia('(max-width: 999px)').matches){
+  for(const drawer of document.querySelectorAll('[data-drawer]')){
+    body.classList.remove('cg-'+drawer.dataset.drawer+'-open');
+    drawer.setAttribute('aria-expanded','false');
+  }
+  setChat(true);
+}
+function closePanel(){
+  if(!panel)return;
+  panel.hidden=true;
+  panel=undefined;
+  trigger?.focus({preventScroll:true});
+}
+function openPanel(button){
+  const next=document.getElementById('panel-'+button.dataset.panel);
+  if(!next)return;
+  if(panel===next){closePanel();return;}
+  if(panel)panel.hidden=true;
+  panel=next;
+  trigger=button;
+  panel.hidden=false;
+  panel.querySelector('[data-close]').focus({preventScroll:true});
+}
+document.addEventListener('click',event=>{
+  const b=event.target.closest('button');
+  if(!b)return;
+  if(b.dataset.drawer){
+    const visible=body.classList.toggle('cg-'+b.dataset.drawer+'-open');
+    b.setAttribute('aria-expanded',String(visible));
+  }
+  if(b.hasAttribute('data-flip')){
+    const front=document.getElementById('remote-front');
+    const back=document.getElementById('remote-back');
+    front.hidden=!front.hidden;
+    back.hidden=!front.hidden;
+    b.setAttribute('aria-pressed',String(front.hidden));
+  }
+  if(b.closest('#tab-menu'))document.getElementById('tab-menu').hidePopover();
+  if(b.hasAttribute('data-cli'))closePanel();
+  if(b.hasAttribute('data-chat-toggle'))setChat(!body.classList.contains('chat-active'));
+  if(b.dataset.view){
+    setChat(b.dataset.view==='conversation');
+    closePanel();
+  }
+  if(b.dataset.panel)openPanel(b);
+  if(b.hasAttribute('data-close'))closePanel();
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!document.querySelector(':popover-open'))closePanel();
+});</script>
+</body>
+</html>

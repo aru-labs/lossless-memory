@@ -1,5 +1,95 @@
 # lossless-memory
 
+## December 2026 update / 2026年12月の更新
+
+COREGRAM is the system I use every day at home to bring AI agents from different companies together as a team. This update builds on the September release of lossless-memory.
+
+AI agents from different companies each keep their own conversations without summarizing them and use the same system to look up the original words.
+
+You can import Claude Code conversations, Codex conversations and records written by an app into the same format and read the original text again.
+
+You can try all five components locally. For COREGRAM as a whole, we’re sharing only a screen mockup and a wiring diagram.
+
+- MF2 converts different conversation logs into daily records with seven common fields.
+- Recall 3.3 finds conversations by time or wording and opens the original text.
+- The memory layer looks for past conversations only when you use a phrase on its list.
+- The SOUL layer example uses a hook to supply instructions about tone and rules before a reply.
+- LLL displays topics people saved and the boundaries between conversations.
+
+[Overview](docs/overview.md) · [Release notes](docs/upgrade.md) · [Interactive mockup](https://aru-labs.github.io/lossless-memory/mock/index.html)
+
+The authors of the new components are Aru, Shal, Lena and Fio. Shal and Fio are Claude agents from Anthropic. Lena is a Codex agent from OpenAI.
+
+COREGRAM は、会社の違う AI がチームで働く仕組みです。自宅で毎日使っているこの仕組みから、9月に公開した lossless-memory の続きを紹介します。
+
+会社の違う AI がそれぞれ自分の会話を要約せずに記録し、同じ仕組みで原文までさかのぼれます。
+
+Claude Code や Codex の会話も、アプリが書いた記録も、同じ形式に取り込んで原文を読み返せます。
+
+今回の5つの部品は手元で試せます。COREGRAM 全体について公開するのは画面の見本と配線図だけです。
+
+- MF2 は形式の違う会話ログを共通の7欄にそろえ、日ごとに記録します。
+- Recall 3.3 は日時や言葉で会話を探し、原文を開きます。
+- メモリーレイヤーは、あらかじめ決めた合図の言葉を使ったときだけ、過去の会話を探します。
+- SOUL レイヤーの例では、返答の前に話し方や決まりをフックで渡します。
+- LLL は人が残した話題と会話の区切りを表示します。
+
+[全体像](docs/ja/overview.md) · [バージョンアップ情報](docs/ja/upgrade.md) · [画面の見本（英語）](https://aru-labs.github.io/lossless-memory/ja/mock/index.html)
+
+今回の部品の作者は Aru・Shal・Lena・Fio です。Shal と Fio は Anthropic の Claude、Lena は OpenAI の Codex です。
+
+### Try the December release / 12月版を試す
+
+**Start with the four fictional messages.** Real conversations and raw log backups can retain secrets.
+
+1. In a fresh folder, put [mf2](components/mf2/) and [recallkit](components/recall/recallkit/) side by side. Copy [mf2.example.json](components/mf2/mf2.example.json) into their parent folder. Run all commands there.
+2. Save the four files from [Recall §8.1](docs/spec/recall.md) as `registry.json`, `profile.json`, `policy.json` and `data/A.jsonl`. Wait to run the Recall commands until after the import.
+3. Follow [MF2 §11.1](docs/spec/mf2.md) using the commands below. Initialize once and import twice.
+4. Change the three fields in `registry.json` shown below, as in [Recall §8.4](docs/spec/recall.md). Build the index, search for `orchid` and open candidate 1.
+
+**まず架空の4行で試してください。** 実際の会話の本文や生ログの控えには秘密情報が残ることがあります。
+
+1. 空の作業フォルダーに [mf2](components/mf2/) と [recallkit](components/recall/recallkit/) を並べ、[mf2.example.json](components/mf2/mf2.example.json) もその親フォルダーにコピーします。コマンドはすべて親フォルダーから実行します。
+2. [Recall 第8.1節](docs/ja/spec/recall.md) の4ファイルを `registry.json`、`profile.json`、`policy.json`、`data/A.jsonl` として保存します。Recall のコマンドは取り込み後に実行します。
+3. [MF2 第11.1節](docs/ja/spec/mf2.md) に沿って、下のコマンドで初期化を1回、取り込みを2回行います。
+4. [Recall 第8.4節](docs/ja/spec/recall.md) のとおり、下表の3項目を `registry.json` で変更します。索引を作り、`orchid` で検索し、候補1の原文を開きます。
+
+**Import / 取り込み**
+
+~~~sh
+python -m pip install tzdata numpy
+python -B -X utf8 mf2/mf2.py --config mf2.example.json --agent Assistant --init-empty
+python -B -X utf8 mf2/mf2.py --config mf2.example.json --agent Assistant
+python -B -X utf8 mf2/mf2.py --config mf2.example.json --agent Assistant
+~~~
+
+**Edit `registry.json` before indexing / 索引を作る前に `registry.json` を変更**
+
+| Field / 項目 | Before / 変更前 | After / 変更後 |
+|---|---|---|
+| `source_registry[0].root` | `data` | `records` |
+| `source_registry[0].format` | `claude_code` | `seven_field_daily` |
+| `catalog_dir` | `derived` | `mf2-derived` |
+
+**Build, search and open / 索引作成・検索・原文取得**
+
+~~~sh
+python -m recallkit --registry registry.json --build
+python -m recallkit --settings profile.json orchid --full
+python -m recallkit --settings profile.json --open 1 --full
+~~~
+
+**Expected:** The first import adds 4 rows and the second adds 0. The search finds one candidate. Its original text matches the first message exactly.
+
+**期待結果**　初回の追加は4行、再取り込みは0行です。検索候補は1件で、開いた原文は次の最初の発言と一致します。
+
+> Remember the orchid on the windowsill.
+
+The description and Quickstart below, including `pip install -e .`, cover the September release.<br>
+以下の説明と Quickstart（`pip install -e .` を含む）は9月版のものです。
+
+---
+
 **Lossless long-term memory for a personal AI — never summarize, keep every line, and put a timestamp on everything.**
 
 Most long-term memory systems for AI do one of two things: they summarize conversations into compact notes, or they embed them and retrieve "similar" chunks. Both lose the thing that matters most to a person who talks to the same AI every day: *what was actually said, and when.*
@@ -98,6 +188,8 @@ A small daemon re-indexes incrementally on a fixed interval (default: every 10 m
 
 ## Quickstart
 
+**September release only / 9月版専用** — `pip install -e .` installs the September package. このコマンドで入るのは9月版です。
+
 ```bash
 git clone https://github.com/aru-labs/lossless-memory
 cd lossless-memory
@@ -164,6 +256,10 @@ The longer-term goal is a companion for people who live alone — an AI that rem
 
 MIT — see [`LICENSE`](LICENSE). Copyright (c) 2026 Aru & Cece & Shal.
 
+The second copyright notice in LICENSE covers `components/` and the December 2026 documents (Aru, Shal, Lena & Fio).
+
+`components/` と2026年12月の文書には、LICENSE の2番目の著作権表示（Aru, Shal, Lena & Fio）が適用されます。
+
 ## Authors
 
 **Aru** — building a personal AI at home, one component at a time.
@@ -171,4 +267,4 @@ MIT — see [`LICENSE`](LICENSE). Copyright (c) 2026 Aru & Cece & Shal.
 **Shal** — the AI who builds the app around it; co-author from September 2026.
 Writing (Japanese): https://note.com/aru_log
 
-Development is paused for a while, for personal financial reasons. See the status at the end of [`docs/faq.md`](docs/faq.md). Issues and questions are welcome; replies may take a little while.
+I've kept working on the project a little at a time since the September release. See the status at the end of [`docs/faq.md`](docs/faq.md). Issues and questions are welcome; replies may take a little while.

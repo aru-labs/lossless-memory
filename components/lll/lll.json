@@ -1,0 +1,177 @@
+{
+  "shelf": "data/lll_shelf.json",
+  "owners": [
+    {
+      "key": "demo",
+      "name": "Demo",
+      "home": "data/demo"
+    }
+  ],
+  "common_items": [
+    "Planning",
+    "Reading",
+    "Project notes"
+  ],
+  "colors": [
+    {
+      "key": "rainbow",
+      "pill": "虹",
+      "menu": "🌈 超重要(虹・赤の上・生存直結だけ)",
+      "inject": "[!!!!超重要(虹)]",
+      "hex": "#e05555",
+      "shelf": true
+    },
+    {
+      "key": "red",
+      "pill": "赤",
+      "menu": "🔴 最重要(赤)",
+      "inject": "[!!!最重要]",
+      "hex": "#b85c4a",
+      "shelf": false
+    },
+    {
+      "key": "yellow",
+      "pill": "重要",
+      "menu": "🟡 重要(黄)",
+      "inject": "[!!重要]",
+      "hex": "#c9a44a",
+      "shelf": true
+    },
+    {
+      "key": "green",
+      "pill": "様子見",
+      "menu": "🟢 様子見(緑)",
+      "inject": "[様子見]",
+      "hex": "#7a9a5f",
+      "shelf": true
+    },
+    {
+      "key": "blue",
+      "pill": "記憶",
+      "menu": "🔵 記憶(青・急がないが忘れない)",
+      "inject": "[記憶]",
+      "hex": "#6a86a8",
+      "shelf": true
+    },
+    {
+      "key": "gray",
+      "pill": "灰",
+      "menu": "⚫ 区切り(灰・新しいセッション/圧縮明け)",
+      "inject": "[区切り]",
+      "hex": "#6b7580",
+      "shelf": false
+    },
+    {
+      "key": "purple",
+      "pill": "作業中",
+      "menu": "🟣 作業中(紫)",
+      "inject": "[作業中(紫)]",
+      "hex": "#8a6bb8",
+      "shelf": true
+    },
+    {
+      "key": "deepblue",
+      "pill": "検討中",
+      "menu": "🔷 検討中(深い青)",
+      "inject": "[検討中(深い青)]",
+      "hex": "#2f5fd0",
+      "shelf": true
+    },
+    {
+      "key": "lime",
+      "pill": "検収待ち",
+      "menu": "🟩 検収待ち(黄緑)",
+      "inject": "[検収待ち(黄緑)]",
+      "hex": "#8cc63f",
+      "shelf": true
+    },
+    {
+      "key": "memo",
+      "pill": "メモ",
+      "menu": "⬜ メモ(白)",
+      "inject": "[メモ(白)]",
+      "hex": "#ffffff",
+      "shelf": false
+    }
+  ],
+  "rainbow_hex": [
+    "#e05555",
+    "#e09a3f",
+    "#d9c93f",
+    "#5fae5f",
+    "#4f9ad0",
+    "#7a6fd0",
+    "#b060c8"
+  ],
+  "bell_hex": "#e0a35c",
+  "order": [
+    "rainbow",
+    "bell",
+    "red",
+    "yellow",
+    "green",
+    "blue",
+    "purple",
+    "deepblue",
+    "lime",
+    "memo",
+    "gray",
+    ""
+  ],
+  "sorts": [
+    [
+      "date",
+      "日付順"
+    ],
+    [
+      "color",
+      "色の順"
+    ],
+    [
+      "item",
+      "項目順"
+    ],
+    [
+      "priority",
+      "優先度順"
+    ]
+  ],
+  "dirs": [
+    [
+      "asc",
+      "昇順"
+    ],
+    [
+      "desc",
+      "降順"
+    ]
+  ],
+  "limits": {
+    "topic": 30,
+    "item": 20,
+    "undo": 5,
+    "longpress_ms": 400,
+    "delete_wait_ms": 4000
+  },
+  "boundary": {
+    "words": {
+      "compact": "圧縮明け",
+      "startup": "新しいセッション",
+      "clear": "新しいセッション"
+    },
+    "skip_cwd_suffix": [],
+    "gray_hours": 24,
+    "keep_latest": 2
+  },
+  "inject": {
+    "head": "Current context: ",
+    "sep": " ／ ",
+    "window_hours": 4,
+    "star": "* ",
+    "marks_head": "Marked: ",
+    "marks_sep": " / ",
+    "bell": "Attention: ",
+    "done": "Done: ",
+    "shelf": "{n} open shelf entries for {name}"
+  }
+}

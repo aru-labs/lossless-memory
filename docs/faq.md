@@ -142,7 +142,7 @@ I also don't prune "redundant" turns. Deciding what counts as redundant is exact
 ## Current Status (2026-09-24)
 
 - The repository will remain available, and I continue to use the memory system daily.
-- I haven't abandoned development, but as this is a solo project, financial constraints require me to put it on hold for the time being.
+- I've kept working on the project a little at a time since the September release.
 - Changes made since the "Show HN" post: understanding English relative dates, and time zone settings (Question 3).
 - Under consideration: Moving the LLL into the user message (Question 4).
 - Issues and questions are welcome.
