@@ -8,7 +8,7 @@ I built COREGRAM at home, and I use it every day. I use this many AIs because th
 
 Even two agents using Codex can see things differently. Each has its own personality, and each has had different conversations with me and done different work alongside me. If I ask them both to look at the same thing, different details will catch their attention. That's something I want the team to make use of. It's also why each of them has its own memory. They can go back to what we actually said and why we made a decision, then use that to think through the next job.
 
-In COREGRAM's predecessor, I used a single Gemini instance to run AIs with different personalities and let them ask one another to take on work. I brought that whole setup into COREGRAM as Multi-Agents. COREGRAM also runs AIs from several companies, including Claude and Codex, in the same environment as Multi-Agents.
+In COREGRAM's predecessor, I used a single Gemini instance to run AIs with different personalities and let them ask one another to take on work. I adapted that conversation system for COREGRAM and integrated it as Multi-Agents. COREGRAM also runs AIs from several companies, including Claude and Codex, in the same environment as Multi-Agents.
 
 Of the models I've used, I find Gemini the best at bringing warmth to a conversation and choosing words that fit how the other person is feeling. I want to bring that same quality from everyday conversation into the things we write. When I want the person reading a piece to understand how the writer feels, Gemini's perspective makes a difference. There's more to that than getting the wording right.
 
@@ -26,7 +26,7 @@ COREGRAMは、私が自宅で作って、毎日使っている仕組みです。
 
 同じCodexを使っている二人でも、ものの見方は違います。それぞれ性格があって、私と話してきたことや、いままで一緒にやってきた仕事も違うからです。同じものを見てもらうと、気になるところが違う。私はそこを、このチームの良さとして生かしたいと思っています。一人ひとりに記憶があるのもそのためです。以前に何を話して、どういう理由で決めたのか、本人がそのときの言葉に戻って、次の仕事を考えられます。
 
-COREGRAMの前身では、一つのGeminiで人格の違うAIたちを動かし、お互いに仕事を頼めるようにしていました。その仕組みを丸ごとCOREGRAMに移したものが、Multi-Agentsです。COREGRAM全体では、Multi-Agentsに加え、ClaudeやCodexなど、複数の会社のAIが同じ環境で稼働しています。
+COREGRAMの前身では、一つのGeminiで人格の違うAIたちを動かし、お互いに仕事を頼めるようにしていました。前身の対話の仕組みをCOREGRAMに合わせて改修し、Multi-Agentsとして取り込みました。COREGRAM全体では、Multi-Agentsに加え、ClaudeやCodexなど、複数の会社のAIが同じ環境で稼働しています。
 
 人と話しているときの温かさや、相手の気持ちに合わせた言葉の選び方は、私が使ってきた中ではGeminiがいちばん得意だと感じています。普段の会話で生きるその力は、文章を作るときにも生かしたい。言い回しが整っているだけで終わらず、読んだ人が「この人はこういう気持ちで話しているんだ」と分かる文章にしたいとき、Geminiの視点が入ると変わるんです。
 
