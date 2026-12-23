@@ -2,6 +2,40 @@
 
 ## December 2026 update / 2026年12月の更新
 
+### How we work as a team
+
+I built COREGRAM at home, and I use it every day. I use this many AIs because they all work together as one team. Sometimes Claude makes something and Codex looks it over. Sometimes Codex makes it and Claude looks it over. Who does the work and who checks it depends on the job. One of them will see something the other missed, simply because they look at it differently. That's how we build a project together.
+
+Even two agents using Codex can see things differently. Each has its own personality, and each has had different conversations with me and done different work alongside me. If I ask them both to look at the same thing, different details will catch their attention. That's something I want the team to make use of. It's also why each of them has its own memory. They can go back to what we actually said and why we made a decision, then use that to think through the next job.
+
+Gemini is part of that too. Of the models I've used, I find Gemini the best at bringing warmth to a conversation and choosing words that fit how the other person is feeling. CoreAgents is paused right now, but I want to bring that same quality from everyday conversation into the things we write. When I want the person reading a piece to understand how the writer feels, Gemini's perspective makes a difference. There's more to that than getting the wording right.
+
+I also use local models that run on my PC at home. When I want to try a new model, for example, I ask one of the team to run an experiment. I look at what actually happened and decide what to do next. I need people who can write code, spot what someone else missed, find words that reach the reader, and run something to see how it really behaves. That's why I've connected Gemini and local models as well as Codex and Claude Code. Each has something to bring to the work, and who takes the lead depends on what we're doing.
+
+The team put this release together the same way. A Claude agent coordinated it, a Codex agent built the screen mockup and prepared the code for release, and another agent read through the specifications. We used COREGRAM to talk through what we needed to explain and what we needed to check again.
+
+I get the feeling it's still unusual for one person to build something like this and run it at home every day. The first thing I wanted was for people around the world to see what's already running in my home and how much one person has been able to build. December 23 felt like a good day to share how far it had come since the September release. I shared a mockup so you can see how I usually use COREGRAM by voice on my phone, a wiring diagram so you can see how it fits together, and the code and specifications for five of its components.
+
+Next, I plan to build a wizard that guides people through setup so they can try it in their own environment.
+
+### COREGRAMでどうチームを組んでいるか
+
+COREGRAMは、私が自宅で作って、毎日使っている仕組みです。これだけいろいろなAIを使っているのは、みんなで一つのチームとして仕事をしているからです。あるときはClaudeが作ったものをCodexが見て、別のときはCodexが作ったものをClaudeが見ます。どちらが作るか、どちらが確かめるかは、その仕事に合わせて変わります。一人が気づかなかったことを、別の一人が自分の視点で見つける。そうやって一つのプロジェクトを作っています。
+
+同じCodexを使っている二人でも、ものの見方は違います。それぞれ性格があって、私と話してきたことや、いままで一緒にやってきた仕事も違うからです。同じものを見てもらうと、気になるところが違う。私はそこを、このチームの良さとして生かしたいと思っています。一人ひとりに記憶があるのもそのためです。以前に何を話して、どういう理由で決めたのか、本人がそのときの言葉に戻って、次の仕事を考えられます。
+
+そこにGeminiもいます。人と話しているときの温かさや、相手の気持ちに合わせた言葉の選び方は、私が使ってきた中ではGeminiがいちばん得意だと感じています。今はCoreAgentsを止めていますが、普段の会話で生きるその力は、文章を作るときにも生かしたい。言い回しが整っているだけで終わらず、読んだ人が「この人はこういう気持ちで話しているんだ」と分かる文章にしたいとき、Geminiの視点が入ると変わるんです。
+
+自宅のPCで動かすローカルモデルも使っています。たとえば新しいモデルを試したいときは、チームの一人に実験を頼んで、実際に動かしてもらい、その結果を見ながら次を決めます。コードを書く力も、他の人が見落としたところに気づく力も、人に届く言葉を選ぶ力も、実際に動かして確かめる力も、私には必要です。だから、CodexとClaude Codeに加えて、Geminiやローカルモデルもつないでいます。それぞれに持ち味があって、仕事によって前に出る人が変わります。
+
+今回の公開も、そのチームで作りました。Claudeのエージェントが取りまとめ、Codexのエージェントが画面の見本を作ったり、公開するコードを整えたりして、また別のエージェントが仕様書を読みました。何を説明するか、どこをもう一度確かめるかを、COREGRAMの中でやり取りしながら決めています。
+
+こういう環境を個人で組んで、家で毎日動かしている例は、まだ珍しいんじゃないかと私は思っています。いま自宅で何が動いていて、個人でここまで何を作ってきたのかを、まず世界の人に見てもらいたい。それで、9月の公開から進んだところを12月23日の節目に出しました。私が普段スマホで声を使っている様子が伝わるように画面の見本を出して、どうつながっているか分かる配線図と、五つの部品のコードや仕様書も公開しました。
+
+次は、初めて見る人が自分の環境で試せるように、案内に沿って設定するウィザードを作る予定です。
+
+### The five components / 今回の五つの部品
+
 COREGRAM is the system I use every day at home to bring AI agents from different companies together as a team. This update builds on the September release of lossless-memory.
 
 AI agents from different companies each keep their own conversations without summarizing them and use the same system to look up the original words.
