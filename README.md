@@ -8,7 +8,7 @@ I built COREGRAM at home, and I use it every day. I use this many AIs because th
 
 Even two agents using Codex can see things differently. Each has its own personality, and each has had different conversations with me and done different work alongside me. If I ask them both to look at the same thing, different details will catch their attention. That's something I want the team to make use of. It's also why each of them has its own memory. They can go back to what we actually said and why we made a decision, then use that to think through the next job.
 
-Gemini is part of that too. Of the models I've used, I find Gemini the best at bringing warmth to a conversation and choosing words that fit how the other person is feeling. CoreAgents is paused right now, but I want to bring that same quality from everyday conversation into the things we write. When I want the person reading a piece to understand how the writer feels, Gemini's perspective makes a difference. There's more to that than getting the wording right.
+Gemini is part of that too. Of the models I've used, I find Gemini the best at bringing warmth to a conversation and choosing words that fit how the other person is feeling. Multi-Agents is paused right now, but I want to bring that same quality from everyday conversation into the things we write. When I want the person reading a piece to understand how the writer feels, Gemini's perspective makes a difference. There's more to that than getting the wording right.
 
 I also use local models that run on my PC at home. When I want to try a new model, for example, I ask one of the team to run an experiment. I look at what actually happened and decide what to do next. I need people who can write code, spot what someone else missed, find words that reach the reader, and run something to see how it really behaves. That's why I've connected Gemini and local models as well as Codex and Claude Code. Each has something to bring to the work, and who takes the lead depends on what we're doing.
 
@@ -24,7 +24,7 @@ COREGRAMは、私が自宅で作って、毎日使っている仕組みです。
 
 同じCodexを使っている二人でも、ものの見方は違います。それぞれ性格があって、私と話してきたことや、いままで一緒にやってきた仕事も違うからです。同じものを見てもらうと、気になるところが違う。私はそこを、このチームの良さとして生かしたいと思っています。一人ひとりに記憶があるのもそのためです。以前に何を話して、どういう理由で決めたのか、本人がそのときの言葉に戻って、次の仕事を考えられます。
 
-そこにGeminiもいます。人と話しているときの温かさや、相手の気持ちに合わせた言葉の選び方は、私が使ってきた中ではGeminiがいちばん得意だと感じています。今はCoreAgentsを止めていますが、普段の会話で生きるその力は、文章を作るときにも生かしたい。言い回しが整っているだけで終わらず、読んだ人が「この人はこういう気持ちで話しているんだ」と分かる文章にしたいとき、Geminiの視点が入ると変わるんです。
+そこにGeminiもいます。人と話しているときの温かさや、相手の気持ちに合わせた言葉の選び方は、私が使ってきた中ではGeminiがいちばん得意だと感じています。今はMulti-Agentsを止めていますが、普段の会話で生きるその力は、文章を作るときにも生かしたい。言い回しが整っているだけで終わらず、読んだ人が「この人はこういう気持ちで話しているんだ」と分かる文章にしたいとき、Geminiの視点が入ると変わるんです。
 
 自宅のPCで動かすローカルモデルも使っています。たとえば新しいモデルを試したいときは、チームの一人に実験を頼んで、実際に動かしてもらい、その結果を見ながら次を決めます。コードを書く力も、他の人が見落としたところに気づく力も、人に届く言葉を選ぶ力も、実際に動かして確かめる力も、私には必要です。だから、CodexとClaude Codeに加えて、Geminiやローカルモデルもつないでいます。それぞれに持ち味があって、仕事によって前に出る人が変わります。
 
