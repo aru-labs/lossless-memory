@@ -66,6 +66,26 @@ These are the four accepted formats. Gemini CLI is also outside the supported se
 
 **Before importing Codex logs**, save a separate copy. The original logs can disappear. The backup in section 9.2 runs after ingestion.
 
+### Codex header decisions
+
+|First complete line of a new input|Result|
+|---|---|
+|`session_meta` with a nonblank string `payload.id` and a nonempty string `payload.source` on the allowed list|Ingest from the start.|
+|Recognized subagent object or well-formed source string outside the allowed list|Exclude. The `codex_excluded` counts group these files by source.|
+|Invalid JSON, wrong event type, missing or malformed payload or source, or missing ID for an allowed source|Hold this file at offset zero. This includes `null`, missing fields, empty objects, arrays, empty strings, numbers and booleans where metadata is required. Other files can progress.|
+
+An unfinished first line waits for a newline. A line that fills the read limit before a newline is held. Newly pending files are retried even if the length and modification time are unchanged. Only repair metadata from a verified original. The reader never reconstructs missing content.
+
+At upgrade, a previously excluded file at offset zero, or an old undecided zero-offset checkpoint with no new pending marker, stays outside automatic ingestion. Inspecting its header can produce a notice without changing a successful run to a failure. `notices` records changes in the review reason. `codex_review` lists outstanding cases. An undecidable header has no approval ID. Restore it and run normally to obtain a fresh decision. Entries with progress are not rewound.
+
+For an eligible entry, verify its agent, source and relative filename. Keep a backup and pass its exact `review_id` to one regular ingestion cycle. Replace the placeholders below. Do not edit the position file.
+
+~~~text
+python mf2/mf2.py --config mf2.json --agent Example --recover-codex REVIEW_ID
+~~~
+
+This permits one additional file for one agent. Regular inputs for that agent are still processed. MF2 checks the identity, file metadata, header and source policy again. A stale ID fails. Run normally and check the latest result before retrying. If the lock is busy, recovery has not run. After the checkpoint is saved, `codex_recovered` identifies the approved file. A large input can require more cycles. Overlapping generations use the full record comparison in section 5. The review ID binds the header and file metadata, not every byte of the body. The append-only assumption still applies.
+
 ## 5. Processing and recovery
 
 1. Acquire the agent's `mf2.lock` without waiting. Skip a busy agent. If `mf2_position.json` is missing, stop ingestion for that agent.
@@ -165,17 +185,20 @@ Save this as `mf2.example.json` in the parent directory.
 
 ~~~text
 usage: mf2.py [-h] --config CONFIG [--agent AGENT] [--all] [--init-empty]
-              [--no-backup]
+              [--no-backup] [--recover-codex REVIEW_ID]
 
 MF 2.0
 
 options:
-  -h, --help       show this help message and exit
+  -h, --help            show this help message and exit
   --config CONFIG
   --agent AGENT
   --all
   --init-empty
   --no-backup
+  --recover-codex REVIEW_ID
+                        Allow one reviewed Codex input for exactly one
+                        --agent.
 ~~~
 
 |Option|Behavior|
@@ -185,6 +208,7 @@ options:
 | `--agent AGENT` | Select by name. Repeat to select more agents. |
 | `--all` | Select all agents. Takes precedence over `--agent`. |
 | `--init-empty` | Initialize missing positions and keep existing ones. No ingestion. |
+| `--recover-codex REVIEW_ID` | Approve one reviewed file. Requires exactly one `--agent`. |
 | `--no-backup` | Skip backup for this cycle. |
 
 Supply `--agent` or `--all`. A normal run prints a JSON array of per-agent results. Exit code 0 means all returned results have `ok=true`. Otherwise the code is 1. Argument parsing errors exit with 2. Initialization handles only selected eligible entries and exits with 0 on success.
@@ -196,6 +220,8 @@ Normal results are also saved in `intake/mf2_status.json`. A busy lock returns `
 - `time`, `agent`, and `seconds` give the start time, agent, and duration. Check `config_ok`, `config_warning`, and `common_warning` for configuration issues.
 - Check both `ok` and `complete`. Pending data or a partial `cc` line can leave a successful cycle incomplete. `added` counts appended rows and `reread` counts rereads.
 - `skipped_no_ts`, `skipped_secret`, and `skipped_bad` count missing times, filtered rows, and malformed input at their respective checks. `bad_lines` lists up to 20 locations. `held` lists holds and `notices` includes missing sources.
+
+An explicit recovery request fails on a busy lock. The normal busy-lock result applies only to runs without a recovery request.
 
 ### 9.2 Backup
 

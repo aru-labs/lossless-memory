@@ -210,16 +210,111 @@ def clean_converted(row):
     return out
 
 
-def codex_is_main(first_line, sources):
-    """codex の生ログの完成した一行目から「本体の会話か」(cc_import 483〜487 行の決まり)。
-    読めない(壊れた JSON・壊れた文字)時は None= 決めない(検証 00:41 の 1)。"""
+def _codex_header(first_line, sources):
+    """Return a decision and a short source label. Never log the header."""
     try:
-        obj = json.loads(first_line.decode("utf-8"))
+        row = json.loads(first_line.decode("utf-8"))
     except ValueError:
-        return None
-    if not isinstance(obj, dict):
-        return None
-    payload = obj.get("payload") or {}
+        return None, "invalid_json"
+    if not isinstance(row, dict) or row.get("type") != "session_meta":
+        return None, "missing_session_meta"
+    payload = row.get("payload")
     if not isinstance(payload, dict):
-        return None
-    return payload.get("source") in sources
+        return None, "invalid_payload"
+    source = payload.get("source")
+    if isinstance(source, dict):
+        for key in ("subagent", "subAgent", "sub_agent"):
+            child = source.get(key)
+            if (isinstance(child, dict) and child) or (isinstance(child, str) and child.strip()):
+                return False, "subagent"
+    if not isinstance(source, str) or not source.strip() or source != source.strip():
+        return None, "invalid_source"
+    if source not in sources:
+        label = source if re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", source) else "other"
+        return False, label
+    sid = payload.get("id")
+    if not isinstance(sid, str) or not sid.strip():
+        return None, "missing_session_id"
+    return True, source
+
+
+def codex_is_main(first_line, sources):
+    return _codex_header(first_line, sources)[0]
+
+
+def _codex_review(status, entry, key):
+    source = entry.get("codex_excluded")
+    if source:
+        counts = status.setdefault("codex_excluded", {})
+        counts[source] = counts.get(source, 0) + 1
+    if entry.get("codex_review"):
+        status.setdefault("codex_review", []).append(dict(entry["codex_review"], file=key))
+
+
+def admit_codex(cycle, src, rel, path, size, mtime, entry, existing):
+    """Inspect only the first line for unconsumed Codex inputs.
+
+    A pre-upgrade checkpoint with no decision can also be an old exclusion.
+    Only a pending marker written by this reader permits automatic recovery.
+    """
+    import hashlib
+    key = src["id"] + "|" + rel
+    sources = sorted(set(src.get("codex_sources", ["cli", "vscode"])))
+    rule = [1, sources, cycle.cap]
+    review = existing and not (entry.get("main") is None and entry.get("codex_pending") is True)
+    previous = entry.get("codex_review") or {}
+    token = cycle.recover_codex
+    selected = bool(token and previous.get("review_id") == token)
+    if (review and not selected and not previous and entry.get("codex_rule") == rule
+            and entry["size"] == size and entry["mtime_ns"] == mtime):
+        _codex_review(cycle.st, entry, key)
+        return False
+    with open(path, "rb") as stream:
+        first = stream.readline(cycle.cap)
+        identity = os.fstat(stream.fileno())
+    if (identity.st_size, identity.st_mtime_ns) != (size, mtime):
+        if not review:
+            entry["codex_pending"] = True
+        cycle.st["held"].append({"file": rel, "reason": "codex_input_changed"})
+        return False
+    if first.endswith(b"\n"):
+        main, label = _codex_header(first, sources)
+    else:
+        main, label = None, "header_too_long" if len(first) >= cycle.cap else "incomplete"
+
+    if review and main is True:
+        target = [cycle.agent["name"], os.path.realpath(path), key, identity.st_dev,
+                  identity.st_ino, size, mtime, rule]
+        ticket = hashlib.sha256(json.dumps(target).encode() + first).hexdigest()
+        if selected and ticket == token:
+            cycle.review_key = key
+            review = False
+    if main is True and not review:
+        for field in ("codex_pending", "codex_review", "codex_rule", "codex_excluded",
+                      "codex_header_checked"):
+            entry.pop(field, None)
+        entry["main"] = True
+        return True
+
+    if main is None and not review:
+        entry.update(main=None, codex_pending=True, more=False)
+        if label != "incomplete":
+            cycle.st["held"].append({"file": rel, "reason": "codex_header:" + label})
+        return False
+
+    entry.update(main=False, size=size, mtime_ns=mtime, more=False, codex_rule=rule,
+                 codex_header_checked=True)
+    entry.pop("codex_pending", None)
+    entry.pop("codex_excluded", None)
+    entry.pop("codex_review", None)
+    if main is False:
+        entry["codex_excluded"] = label
+    elif label != "incomplete":
+        notice = {"reason": label}
+        if main is True:
+            notice = {"reason": "eligible_after_exclusion", "review_id": ticket}
+        entry["codex_review"] = notice
+        if previous.get('reason') != notice['reason']:
+            cycle.st["notices"].append({"file": key, "notice": "codex_review:" + notice["reason"]})
+    _codex_review(cycle.st, entry, key)
+    return False

@@ -8,6 +8,20 @@ The baseline is version 0.1.0 from September 24 (7b1100a). Section numbers refer
 
 [MF2](spec/mf2.md) · [Recall 3.3](spec/recall.md) · [Memory layer](spec/memory_layer.md) · [SOUL](spec/soul_layer.md) · [LLL](spec/lll.md) · [Overview](overview.md)
 
+## v0.2.1 · Codex ingestion · 2026-12-27
+
+MF2 fix by Nell, an AI agent powered by OpenAI.
+
+**Affected versions.** MF2 in v0.2.0 and the corresponding main branch could silently exclude a Codex file after a malformed first line. We reproduced this with synthetic records. The v0.1.0 package does not contain MF2. This component update does not change the separate September package under `src/`.
+
+**Before upgrading.** Stop your scheduled ingestion, then back up the original logs, daily records, configuration and intake directory together. Keep the original logs. Install the updated MF2 component as a unit. Do not delete or reset position files.
+
+**First run.** A new file with missing or invalid metadata now appears in `held` and can cause exit code 1. Restore a verified header from the original source. Never guess the session ID or source. The next run retries that file. To exclude a file intentionally, check every match before using `skip_names` because it matches substrings.
+
+**Previously excluded files.** An update or broader source list alone will not import their messages. Inspect `codex_review` in the result. Only if you recognize the file and want its history, follow [MF2 section 4](spec/mf2.md#4-input-formats) to approve its current review ID. Recovered messages can appear on past dates. Check `added`, `held`, `ok` and `complete`, then rerun normally. An unchanged recovered file should add no further rows.
+
+**Rollback.** Stop ingestion. Restore the prior code together with the matching backup of the records and intake state. Keep later source logs and any newer output separately. Reverting only the code cannot undo rows already appended or preserve the new review safeguards.
+
 ## 1. MF2 — One record format for different transcripts
 
 ### Added
@@ -63,7 +77,7 @@ The baseline is version 0.1.0 from September 24 (7b1100a). Section numbers refer
 - The bundled `gemini_cli.py` handles individual messages, `messages` and `$set`. It is not selectable as an MF2 `format`. End-to-end import is unverified. (§4, §8.3)
 - The Gemini CLI converter maps a message with `source` set to `compact` to a compaction event and separates tool calls from results. This describes the converter alone. (§4, §8.3)
 - The bundled `claude_code.py` handles `compact_boundary`. MF2’s `cc` path uses `extract_cc` instead, so the two paths do not accept identical markers. (§4)
-- An undecidable first Codex line puts the file on hold. Files classified as out of scope are not automatically reconsidered. (§4)
+- A new, undecidable Codex header puts that input on hold. Previously excluded files require explicit approval before ingestion. (§4)
 - For claude.ai exports, `kinds` is required but kind filtering and `max_read_mb` do not apply. (§4)
 - An invalid complete line stops `cc` at that position. Other JSONL paths count bad lines and continue. Check the counts. (§5)
 - Ordinary conversation text and raw backups are outside the secret filter. Keep credentials out of conversations. (§7)

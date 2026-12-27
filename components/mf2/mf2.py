@@ -28,7 +28,12 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--init-empty", action="store_true")
     ap.add_argument("--no-backup", action="store_true")
+    ap.add_argument("--recover-codex", metavar="REVIEW_ID",
+                    help="Allow one reviewed Codex input for exactly one --agent.")
     a = ap.parse_args(argv)
+    if a.recover_codex is not None and (not a.recover_codex or a.all or a.init_empty
+                                       or len(a.agent or []) != 1):
+        ap.error("--recover-codex requires exactly one --agent, without --init-empty or --all")
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
@@ -48,7 +53,7 @@ def main(argv=None):
             P.atomic_json(p, P.empty())
             print("%s: 空の位置の紙を作りました" % ag["name"])
         return 0
-    results = mf2_run.run_all(cfg, names, backup=not a.no_backup)   # 守りの係は一人ずつの錠の中で回る
+    results = mf2_run.run_all(cfg, names, backup=not a.no_backup, recover_codex=a.recover_codex)   # 守りの係は一人ずつの錠の中で回る
     print(json.dumps(results, ensure_ascii=False))
     return 0 if all(r.get("ok") for r in results) else 1
 

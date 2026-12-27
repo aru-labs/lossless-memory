@@ -101,7 +101,8 @@ def _session_of(name):
 
 
 class Cycle:
-    def __init__(self, cfg, agent, backup=False):
+    def __init__(self, cfg, agent, backup=False, *, recover_codex=None):
+        self.recover_codex = recover_codex
         self.cfg, self.agent, self.backup = cfg, agent, backup
         self.tz = ZoneInfo(cfg["timezone"])
         self.cap = int(cfg["max_read_mb"] * MB)
@@ -149,7 +150,8 @@ class Cycle:
                 self.st["held"].append({"file": rel, "reason": "位置を引き継いだ時に無かった生ログが現れました(位置を確かめるまで読まない)"})
                 new_files[key] = old
                 return
-            if not ent.get("more") and ent["size"] == size and ent["mtime_ns"] == mtime:
+            check_header = fmt == "codex" and ent.get("main") is not True and ent["pos"] == 0
+            if not check_header and not ent.get("more") and ent["size"] == size and ent["mtime_ns"] == mtime:
                 if ent.get("partial"):
                     self.partial.append(rel)
                 new_files[key] = ent
@@ -162,26 +164,13 @@ class Cycle:
                 self.st["notices"].append({"file": rel, "notice": "縮んだか頭が変わったので 0 から読み直した"})
             else:
                 raise Hold("%s: 生ログが縮んだか、境目が変わりました(読まずに止めた)" % rel)
-        if fmt == "codex" and ent.get("main") is None:
-            with open(path, "rb") as f:
-                first = f.readline(self.cap)
-            if not first.endswith(b"\n"):
-                if len(first) >= self.cap:   # 一行目が上限を越える= 決めずに止める(大きさは覚えない= 毎周知らせる)
-                    self.st["held"].append({"file": rel, "reason": "一行目が max_read_mb を越えています(本体か決めずに止めた)"})
-                else:                        # 一行目がまだ書きかけ= 決めずに待つ(検証 00:41 の 1)
-                    ent.update(size=size, mtime_ns=mtime)
+        if fmt == "codex" and ent.get("main") is not True:
+            if ent["pos"] != 0 or not F.admit_codex(self, src, rel, path, size, mtime, ent, old is not None):
                 new_files[key] = ent
                 return
-            main = F.codex_is_main(first, src.get("codex_sources", ["cli", "vscode"]))
-            if main is None:                 # 完成した一行目が読めない= 決めずに止める(大きさは覚えない= 毎周知らせる)
-                self.st["held"].append({"file": rel, "reason": "一行目が読めません(本体か決めずに止めた)"})
-                new_files[key] = ent
-                return
-            ent["main"] = main
-        if fmt == "codex" and not ent["main"]:
-            ent.update(size=size, mtime_ns=mtime)
-            new_files[key] = ent
-            return
+            if old is not None:
+                # A pending or reviewed file may overlap a previously ingested generation.
+                ent["recheck_until"] = max(ent.get("recheck_until", 0), _complete_end(path, size))
         if ent.get("recheck_until", 0) > ent["pos"] or (fmt == "codex" and rel in self.older):
             mode = "full"
         pos = ent["pos"]
@@ -443,6 +432,8 @@ class Cycle:
                         if k.startswith(src["id"] + "|") and k not in present and not any(
                                 s in k for s in src.get("skip_names") or []):
                             self.st["notices"].append({"file": k, "notice": "生ログがありません(位置は残す)"})
+                if self.recover_codex is not None and not getattr(self, "review_key", None):
+                    raise Hold("codex_review_not_current")
                 stage = "output"
                 plan, baseline = self._prepare(days)
                 if baseline:
@@ -451,6 +442,8 @@ class Cycle:
                 new_days = dict(days, **baseline)
                 new_days.update(sizes)
                 P.atomic_json(pos_path, {"version": 1, "files": new_files, "days": new_days})
+                if self.recover_codex is not None:
+                    self.st["codex_recovered"] = self.review_key
                 status["ok"] = not self.st["held"]
                 status["complete"] = status["ok"] and not any(e.get("more") for e in new_files.values())
                 if self.partial:   # ★2026-11-11 cc: 末尾が書きかけの間は「全部済んだ」にしない(次の周で完成した行を読む)
@@ -466,7 +459,7 @@ class Cycle:
                         status["complete"] = False
         except P.LockBusy:
             status["notices"] = [{"notice": "前の周が動いています(飛ばした)"}]
-            status["ok"] = True
+            status["ok"] = self.recover_codex is None
             return status
         except (Hold, P.PositionError, OSError, ValueError) as e:
             self.st["held"].append({"stage": stage, "oserror": isinstance(e, OSError), "reason": str(e)})
@@ -494,10 +487,12 @@ def _not_run(name, reason):
             "held": [{"stage": "config", "oserror": False, "reason": reason}]}
 
 
-def run_all(cfg, names=None, backup=False):
+def run_all(cfg, names=None, backup=False, *, recover_codex=None):
     agents = [a for a in cfg["agents"] if not names or a["name"] in names]
+    if recover_codex is not None and (not names or len(names) != 1 or len(agents) != 1):
+        return [_not_run("", "codex_review_requires_one_agent")]
     with ThreadPoolExecutor(max_workers=cfg["max_parallel"]) as ex:
-        out = list(ex.map(lambda a: Cycle(cfg, a, backup).run(), agents))
+        out = list(ex.map(lambda a: Cycle(cfg, a, backup, recover_codex=recover_codex).run(), agents))
     # 外した人は、名指しされた時と全員の時に失敗として返す(空を成功に見せない・検証 12:08 の 3)
     ran = {a["name"] for a in agents}
     for e in cfg.get("excluded") or []:
